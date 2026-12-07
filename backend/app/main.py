@@ -4,19 +4,27 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
+from app.core.capabilities import LIVE_API, PURPOSE
 from app.core.config import settings
 from app.routers import docs_page, gpu_ml, infra, noclone, quantum, ram
 
 app = FastAPI(
-    title=settings.app_name,
+    title="QClonAudit",
     version=settings.app_version,
     description=(
-        "QClonAudit: No-Cloning audit + Bernstein–Vazirani hybrid backend "
-        "(QPU Aer, high-RAM/CPU on Hetzner, optional GPU proxy). "
-        "Human manual: GET /doc · OpenAPI: /docs"
+        f"{PURPOSE}\n\n"
+        "Instruction manual: `/doc` · Try endpoints: `/docs` · Route map: `/api`"
     ),
     docs_url="/docs",
     redoc_url="/redoc",
+    openapi_tags=[
+        {"name": "documentation", "description": "Human instruction manual"},
+        {"name": "noclone", "description": "No-Cloning Theorem audit (main product)"},
+        {"name": "quantum", "description": "Bernstein–Vazirani and QPU demos"},
+        {"name": "ram", "description": "Server-side RAM/CPU workloads"},
+        {"name": "infra", "description": "Host, Redis, process status"},
+        {"name": "gpu", "description": "Optional GPU proxy status"},
+    ],
 )
 
 origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
@@ -29,25 +37,41 @@ app.add_middleware(
 )
 
 app.include_router(docs_page.router)
-app.include_router(infra.router)
-app.include_router(quantum.router)
 app.include_router(noclone.router)
+app.include_router(quantum.router)
 app.include_router(ram.router)
+app.include_router(infra.router)
 app.include_router(gpu_ml.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["infra"])
 def health() -> dict:
     return {
         "status": "ok",
-        "service": settings.app_name,
+        "service": "QClonAudit",
         "version": settings.app_version,
-        "tiers": ["quantum", "noclone", "ram", "gpu", "infra"],
         "manual": "/doc",
-        "openapi_ui": "/docs",
+        "try_api": "/docs",
+        "api_map": "/api",
     }
 
 
-@app.get("/")
+@app.get("/api", tags=["documentation"])
+def api_map() -> dict:
+    """Short, clean map of every live route."""
+    return {
+        "purpose": PURPOSE,
+        "base": "http://46.224.200.113:8443",
+        "start_here": {
+            "manual": "/doc",
+            "swagger": "/docs",
+            "no_cloning": "POST /noclone/send → POST /noclone/attack/clone → GET /noclone/report/{id}",
+            "bernstein_vazirani": "POST /quantum/bv",
+        },
+        "live_routes": LIVE_API,
+    }
+
+
+@app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
     return RedirectResponse(url="/doc")

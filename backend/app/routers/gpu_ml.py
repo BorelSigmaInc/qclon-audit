@@ -2,38 +2,20 @@ from __future__ import annotations
 
 import httpx
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
 
-from app.core.capabilities import GPU_SKILLS
 from app.core.config import settings
 
 router = APIRouter(prefix="/gpu", tags=["gpu"])
 
 
-class ProxyRequest(BaseModel):
-    path: str = "/health"
-    method: str = "GET"
-
-
-@router.get("/skills")
-def list_gpu_skills() -> dict:
-    return {
-        "tier": "GPU/ML",
-        "count": len(GPU_SKILLS),
-        "skills": GPU_SKILLS,
-        "endpoint_configured": bool(settings.gpu_endpoint),
-        "note": "GPU work is proxied to Vast.ai when GPU_ENDPOINT is set.",
-    }
-
-
-@router.get("/status")
+@router.get("/status", summary="GPU proxy status")
 async def gpu_status() -> dict:
+    """Optional Vast.ai (or other) GPU endpoint. Not required for No-Cloning or BV."""
     if not settings.gpu_endpoint:
         return {
             "configured": False,
             "status": "not_configured",
-            "message": "Set GPU_ENDPOINT to a Vast.ai service URL to enable the GPU tier.",
-            "skills_count": len(GPU_SKILLS),
+            "message": "GPU is optional. Set GPU_ENDPOINT to enable the proxy.",
         }
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
@@ -42,7 +24,6 @@ async def gpu_status() -> dict:
                 "configured": True,
                 "status": "up" if resp.status_code == 200 else "degraded",
                 "upstream_status": resp.status_code,
-                "body": resp.text[:500],
             }
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail=f"GPU endpoint unreachable: {exc}") from exc

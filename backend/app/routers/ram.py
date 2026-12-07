@@ -14,7 +14,7 @@ router = APIRouter(prefix="/ram", tags=["ram"])
 
 
 class BenchmarkRequest(BaseModel):
-    megabytes: int = Field(default=256, ge=1, le=4096, description="Working set size (capped)")
+    megabytes: int = Field(default=256, ge=1, le=4096)
     dtype: str = Field(default="float32", pattern="^(float32|float64)$")
 
 
@@ -33,24 +33,10 @@ class MemmapRequest(BaseModel):
     megabytes: int = Field(default=128, ge=1, le=1024)
 
 
-@router.get("/skills")
-def list_ram_skills() -> dict:
-    from app.core.capabilities import RAM_SKILLS
-
-    return {"tier": "High-RAM", "count": len(RAM_SKILLS), "skills": RAM_SKILLS}
-
-
-@router.get("/info")
-def ram_info() -> dict:
-    return process_snapshot()
-
-
-@router.post("/benchmark")
+@router.post("/benchmark", summary="Allocate RAM on the server")
 def ram_benchmark(req: BenchmarkRequest) -> dict:
-    """Allocate and touch a NumPy working set — exercises multi-GB RAM on Hetzner."""
     dtype = np.float32 if req.dtype == "float32" else np.float64
-    bytes_per = np.dtype(dtype).itemsize
-    n = (req.megabytes * 1024 * 1024) // bytes_per
+    n = (req.megabytes * 1024 * 1024) // np.dtype(dtype).itemsize
     t0 = time.perf_counter()
     try:
         arr = np.ones(n, dtype=dtype)
@@ -69,13 +55,11 @@ def ram_benchmark(req: BenchmarkRequest) -> dict:
         "seconds": round(elapsed, 4),
         "ru_maxrss_kb": rss,
         "status": "ok",
-        "guard": "hard-capped at 4096 MB per request to protect co-tenant services",
     }
 
 
-@router.post("/vector-index")
+@router.post("/vector-index", summary="In-RAM vector search")
 def vector_index(req: VectorRequest) -> dict:
-    """In-RAM dense vector index + brute-force top-1 search."""
     rng = np.random.default_rng(0)
     t0 = time.perf_counter()
     index = rng.standard_normal((req.vectors, req.dim), dtype=np.float32)
@@ -98,9 +82,8 @@ def vector_index(req: VectorRequest) -> dict:
     }
 
 
-@router.post("/stream-sum")
+@router.post("/stream-sum", summary="Chunked streaming RAM job")
 def stream_sum(req: StreamRequest) -> dict:
-    """Chunked streaming reduction — backpressure-friendly RAM pattern."""
     total = 0.0
     t0 = time.perf_counter()
     for _ in range(req.chunks):
@@ -118,9 +101,8 @@ def stream_sum(req: StreamRequest) -> dict:
     }
 
 
-@router.post("/memmap")
+@router.post("/memmap", summary="Memory-map pattern demo")
 def memmap_demo(req: MemmapRequest) -> dict:
-    """Disk-backed memmap with sequential touch — RAM-efficient large arrays."""
     n = (req.megabytes * 1024 * 1024) // 4
     fd, path = tempfile.mkstemp(prefix="qclon_memmap_", suffix=".dat")
     os.close(fd)
@@ -142,5 +124,4 @@ def memmap_demo(req: MemmapRequest) -> dict:
         "checksum": s,
         "seconds": round(elapsed, 4),
         "ru_maxrss_kb": process_snapshot()["ru_maxrss_kb"],
-        "pattern": "numpy.memmap",
     }

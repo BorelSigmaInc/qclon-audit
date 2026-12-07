@@ -1,62 +1,33 @@
 # QClonAudit
 
-Hybrid QPU + CPU backend demonstrating the **No-Cloning Theorem** and **Bernstein–Vazirani**, with GPU-proxy and high-RAM tiers.
+Cloud API that proves the **No-Cloning Theorem** and runs **Bernstein–Vazirani**.
 
-Public repo: [BorelSigmaInc/qclon-audit](https://github.com/BorelSigmaInc/qclon-audit)
+**Instruction manual:** http://46.224.200.113:8443/doc  
+**Try API:** http://46.224.200.113:8443/docs  
+**Route map:** http://46.224.200.113:8443/api
 
-## Isolation rules (Hetzner)
+## What it does
 
-- Deploy path: `~/qclon` (does not touch `/opt` or existing projects)
-- Docker network: `qclon-net` only
-- Public API: **`http://46.224.200.113:8443`** (host port `8443` only; Redis stays internal)
-- Containers: `qclon-api`, `qclon-redis`
-- Memory caps: API 2g, Redis 512m
+1. Start a BB84 send session  
+2. Attempt an illegal exact clone → disturbance + QBER alarm  
+3. Read monitor / report  
+4. Optionally run Bernstein–Vazirani on the server simulator  
 
-## Public cloud access
+Clients need no local GPU, QPU, or heavy storage.
 
-No local GPU/QPU/storage required for clients — call the hosted API:
-
-- **Instruction manual:** http://46.224.200.113:8443/doc
-- OpenAPI UI: http://46.224.200.113:8443/docs
-- Capabilities catalog: http://46.224.200.113:8443/capabilities
-- Health: http://46.224.200.113:8443/health
-- Host profile: http://46.224.200.113:8443/infra/host
-
-## Quick start (local Docker)
+## Deploy (Hetzner)
 
 ```bash
-cd backend
-cp .env.example .env
-docker compose up -d --build
-curl http://127.0.0.1:8443/health
-```
-
-## API surface
-
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `/health` | Liveness |
-| POST | `/quantum/bv` | Bernstein–Vazirani (Aer) |
-| POST | `/noclone/send` | BB84 send session |
-| POST | `/noclone/attack/clone` | Clone attack (must disturb) |
-| POST | `/noclone/attack/delay` | Delayed-measurement attack |
-| GET | `/noclone/monitor/{id}` | QBER monitor |
-| GET | `/noclone/report/{id}` | Layman + technical report |
-
-Docs (public): `http://46.224.200.113:8443/docs`
-
-## Hetzner deploy (from this repo)
-
-```bash
-# on Hetzner as rrmr
 git clone https://github.com/BorelSigmaInc/qclon-audit.git ~/qclon
 cd ~/qclon/backend
 cp .env.example .env
 docker compose up -d --build
-curl http://127.0.0.1:8443/health
-curl http://46.224.200.113:8443/health
 ```
 
-## License
+- Public port: **8443** only  
+- Path: `~/qclon` (does not touch other services)  
+- Caps: API 6 GB · Redis 4 GB on the 30 GB host  
 
-Proprietary — BorelSigmaInc.
+## Repo
+
+https://github.com/BorelSigmaInc/qclon-audit

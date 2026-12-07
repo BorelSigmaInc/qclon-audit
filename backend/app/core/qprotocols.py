@@ -10,22 +10,27 @@ from qiskit.quantum_info import Statevector, partial_trace
 from qiskit_aer import AerSimulator
 
 
+def _qiskit_kron3(q0: np.ndarray, q1: np.ndarray, q2: np.ndarray) -> np.ndarray:
+    """Qiskit little-endian tensor order: |q2⟩⊗|q1⟩⊗|q0⟩."""
+    return np.kron(q2, np.kron(q1, q0))
+
+
 def _bh_output_state(psi: np.ndarray) -> np.ndarray:
-    """Bužek–Hillery 1→2 isometry output on (copy0, copy1, ancilla).
+    """Bužek–Hillery 1→2 isometry output on qubits (copy0, copy1, ancilla).
 
     |ψ⟩ ↦ √(2/3)|ψ⟩|ψ⟩|0⟩ + √(1/6)(|ψ⟩|ψ⊥⟩ + |ψ⊥⟩|ψ⟩)|1⟩
     """
     a, b = complex(psi[0]), complex(psi[1])
-    # orthogonal complement in the qubit plane
     psi_perp = np.array([-np.conjugate(b), np.conjugate(a)], dtype=complex)
-    # normalize numerically
     nrm = np.linalg.norm(psi_perp)
     if nrm > 0:
         psi_perp = psi_perp / nrm
 
-    term1 = np.sqrt(2 / 3) * np.kron(np.kron(psi, psi), np.array([1, 0], dtype=complex))
-    sym = (np.kron(psi, psi_perp) + np.kron(psi_perp, psi)) / np.sqrt(2)
-    term2 = np.sqrt(1 / 3) * np.kron(sym, np.array([0, 1], dtype=complex))
+    ket0 = np.array([1, 0], dtype=complex)
+    ket1 = np.array([0, 1], dtype=complex)
+    term1 = np.sqrt(2 / 3) * _qiskit_kron3(psi, psi, ket0)
+    sym0 = ( _qiskit_kron3(psi, psi_perp, ket1) + _qiskit_kron3(psi_perp, psi, ket1) ) / np.sqrt(2)
+    term2 = np.sqrt(1 / 3) * sym0
     out = term1 + term2
     return out / np.linalg.norm(out)
 

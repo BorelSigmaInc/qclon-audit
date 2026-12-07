@@ -6,118 +6,47 @@ import math
 
 import numpy as np
 from qiskit import QuantumCircuit, transpile
-from qiskit.quantum_info import Operator, Statevector, partial_trace
+from qiskit.quantum_info import Statevector, partial_trace
 from qiskit_aer import AerSimulator
 
 
-def _bh_unitary() -> Operator:
-    """Bužek–Hillery 1→2 cloner unitary on (input, blank, ancilla)."""
-    # Basis order q0,q1,q2 in Qiskit little-endian Kronecker convention.
-    # Define action on computational inputs |0>|0>|0> and |1>|0>|0>, extend by linearity.
-    dim = 8
-    u = np.zeros((dim, dim), dtype=complex)
+def _bh_output_state(psi: np.ndarray) -> np.ndarray:
+    """Bužek–Hillery 1→2 isometry output on (copy0, copy1, ancilla).
 
-    def idx(q0: int, q1: int, q2: int) -> int:
-        return q0 + 2 * q1 + 4 * q2
+    |ψ⟩ ↦ √(2/3)|ψ⟩|ψ⟩|0⟩ + √(1/6)(|ψ⟩|ψ⊥⟩ + |ψ⊥⟩|ψ⟩)|1⟩
+    """
+    a, b = complex(psi[0]), complex(psi[1])
+    # orthogonal complement in the qubit plane
+    psi_perp = np.array([-np.conjugate(b), np.conjugate(a)], dtype=complex)
+    # normalize numerically
+    nrm = np.linalg.norm(psi_perp)
+    if nrm > 0:
+        psi_perp = psi_perp / nrm
 
-    s2 = np.sqrt(2 / 3)
-    s1 = np.sqrt(1 / 3)
-    # |0 0 0> -> √(2/3)|0 0 0> + √(1/6)|1 0 1> + √(1/6)|0 1 1>
-    # Equivalent: √(2/3)|00>|0> + √(1/3)|+>|1>
-    plus0 = idx(0, 0, 0)
-    u[idx(0, 0, 0), plus0] = s2
-    u[idx(1, 0, 1), plus0] = s1 / np.sqrt(2)
-    u[idx(0, 1, 1), plus0] = s1 / np.sqrt(2)
-
-    # |1 0 0> -> √(2/3)|1 1 1> + √(1/3)|->|0>
-    one0 = idx(1, 0, 0)
-    u[idx(1, 1, 1), one0] = s2
-    u[idx(1, 0, 0), one0] = s1 / np.sqrt(2)
-    u[idx(0, 1, 0), one0] = -s1 / np.sqrt(2)
-
-    # Complete to a unitary on the remaining subspace via QR on random completion
-    # Ensure columns for the two defined inputs are orthonormal; fill rest.
-    # Use SVD-based completion for a full unitary with those two columns fixed.
-    # Place defined columns, then orthonormalize the rest.
-    cols = [None] * dim
-    cols[plus0] = u[:, plus0].copy()
-    cols[one0] = u[:, one0].copy()
-    basis = []
-    for c in cols:
-        if c is not None:
-            basis.append(c)
-    # Gram-Schmidt fill
-    eye = np.eye(dim, dtype=complex)
-    for j in range(dim):
-        if cols[j] is not None:
-            continue
-        v = eye[:, j].copy()
-        for b in basis:
-            v = v - np.vdot(b, v) * b
-        nrm = np.linalg.norm(v)
-        if nrm < 1e-10:
-            # try another seed vector
-            for k in range(dim):
-                v = eye[:, k].copy()
-                for b in basis:
-                    v = v - np.vdot(b, v) * b
-                nrm = np.linalg.norm(v)
-                if nrm > 1e-10:
-                    break
-        v = v / np.linalg.norm(v)
-        cols[j] = v
-        basis.append(v)
-    mat = np.column_stack(cols)
-    # Re-orthonormalize numerically
-    q, _ = np.linalg.qr(mat)
-    # Restore exact BH columns (reinsert)
-    q[:, plus0] = u[:, plus0]
-    q[:, one0] = u[:, one0]
-    # Orthonormalize again carefully keeping BH columns
-    q[:, plus0] = u[:, plus0] / np.linalg.norm(u[:, plus0])
-    q[:, one0] = u[:, one0] - np.vdot(q[:, plus0], u[:, one0]) * q[:, plus0]
-    q[:, one0] = q[:, one0] / np.linalg.norm(q[:, one0])
-    used = [plus0, one0]
-    for j in range(dim):
-        if j in used:
-            continue
-        v = q[:, j].copy()
-        for i in used:
-            v = v - np.vdot(q[:, i], v) * q[:, i]
-        nrm = np.linalg.norm(v)
-        if nrm < 1e-12:
-            for k in range(dim):
-                v = eye[:, k].astype(complex)
-                for i in used:
-                    v = v - np.vdot(q[:, i], v) * q[:, i]
-                nrm = np.linalg.norm(v)
-                if nrm > 1e-12:
-                    break
-        q[:, j] = v / np.linalg.norm(v)
-        used.append(j)
-    return Operator(q)
+    term1 = np.sqrt(2 / 3) * np.kron(np.kron(psi, psi), np.array([1, 0], dtype=complex))
+    sym = (np.kron(psi, psi_perp) + np.kron(psi_perp, psi)) / np.sqrt(2)
+    term2 = np.sqrt(1 / 3) * np.kron(sym, np.array([0, 1], dtype=complex))
+    out = term1 + term2
+    return out / np.linalg.norm(out)
 
 
 def approximate_clone_fidelity(samples: int = 48, seed: int | None = 0) -> dict:
     """Average single-copy fidelity of Bužek–Hillery cloner over Haar-random pure inputs."""
     rng = np.random.default_rng(seed)
-    op = _bh_unitary()
     fidelities = []
     for _ in range(samples):
         theta = float(np.arccos(1 - 2 * rng.random()))
         phi = float(rng.uniform(0, 2 * np.pi))
         psi = np.array([np.cos(theta / 2), np.exp(1j * phi) * np.sin(theta / 2)], dtype=complex)
-        blank = np.array([1.0 + 0j, 0.0 + 0j])
-        anc = np.array([1.0 + 0j, 0.0 + 0j])
-        inp = np.kron(np.kron(psi, blank), anc)
-        out = op.data @ inp
+        out = _bh_output_state(psi)
+        # Trace out copy1 + ancilla → reduced state on copy0
         rho0 = partial_trace(Statevector(out), [1, 2]).data
         f = float(np.real(np.conjugate(psi) @ rho0 @ psi))
         fidelities.append(f)
     arr = np.array(fidelities)
     return {
         "protocol": "Bužek–Hillery universal approximate 1→2 cloner",
-        "framework": "qiskit.quantum_info (Operator, Statevector, partial_trace)",
+        "framework": "qiskit.quantum_info (Statevector, partial_trace) + BH isometry",
         "samples": samples,
         "mean_copy_fidelity": float(arr.mean()),
         "std": float(arr.std()),

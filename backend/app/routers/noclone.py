@@ -8,7 +8,6 @@ from app.core.config import settings
 from app.core.nocloning import (
     NoCloningViolation,
     PRESENTATION_SCENARIOS,
-    approximate_cloning_bound,
     attempt_to_dict,
     exact_clone,
     ket0,
@@ -21,38 +20,42 @@ from app.core.nocloning import (
     simulate_intercept_resend,
     unknown_nonorthogonal_state,
 )
-from app.core.security import layman_technical_report, monitor_session
+from app.core.qprotocols import (
+    adversary_information_proxy,
+    approximate_clone_fidelity,
+    chsh_bell_test,
+    finite_key_bb84_estimate,
+    helstrom_discrimination,
+)
+from app.core.security import evaluation_report, monitor_session
 
 router = APIRouter(prefix="/noclone", tags=["noclone"])
 
 
 class SendRequest(BaseModel):
-    n: int = Field(default=32, ge=8, le=512, description="Number of BB84 photons")
-    seed: int | None = Field(default=None, description="Optional RNG seed for reproducibility")
+    n: int = Field(default=64, ge=8, le=512)
+    seed: int | None = None
 
 
 class SessionRequest(BaseModel):
-    session_id: str = Field(description="ID returned by /noclone/send")
+    session_id: str
 
 
 class AttackRequest(BaseModel):
     session_id: str
-    strategy: str = Field(
-        default="random",
-        description="random | always_Z | always_X | delayed | match_oracle",
-    )
+    strategy: str = Field(default="random")
 
 
 class MonteCarloRequest(BaseModel):
-    n: int = Field(default=64, ge=8, le=512)
-    trials: int = Field(default=30, ge=5, le=200)
+    n: int = Field(default=128, ge=8, le=512)
+    trials: int = Field(default=40, ge=5, le=200)
     strategy: str = Field(default="random")
     seed: int | None = 0
 
 
 class SweepRequest(BaseModel):
-    sizes: list[int] = Field(default_factory=lambda: [16, 32, 64, 128, 256])
-    trials: int = Field(default=20, ge=5, le=100)
+    sizes: list[int] = Field(default_factory=lambda: [16, 32, 64, 128, 256, 512])
+    trials: int = Field(default=25, ge=5, le=100)
     strategy: str = Field(default="random")
     seed: int | None = 0
 
@@ -62,57 +65,62 @@ class ScenarioRequest(BaseModel):
     seed: int | None = 0
 
 
-@router.get("/scenarios", summary="Presentation scenarios (intro → expert)")
+class FiniteKeyRequest(BaseModel):
+    n_sifted: int = Field(default=256, ge=8, le=100000)
+    qber: float = Field(default=0.25, ge=0.0, le=0.5)
+    failure_probability: float = Field(default=1e-10, gt=0, lt=1)
+
+
+@router.get("/scenarios")
 def list_scenarios() -> dict:
     return {
         "count": len(PRESENTATION_SCENARIOS),
         "scenarios": PRESENTATION_SCENARIOS,
-        "threshold_default": settings.qber_alarm_threshold,
+        "abort_threshold": settings.qber_alarm_threshold,
+        "marking": "RESEARCH EVALUATION ARTIFACT",
     }
 
 
-@router.post("/scenarios/run", summary="Run a tougher presentation scenario")
+@router.post("/scenarios/run")
 def scenarios_run(req: ScenarioRequest) -> dict:
     try:
-        return run_scenario(req.scenario_id, seed=req.seed)
+        out = run_scenario(req.scenario_id, seed=req.seed)
+        out["marking"] = "RESEARCH EVALUATION ARTIFACT — NOT OPERATIONAL ACCREDITATION"
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
-@router.post("/send", summary="1. Start BB84 send session")
+@router.post("/send")
 def send_bb84(req: SendRequest) -> dict:
     session = prepare_bb84(n=req.n, seed=req.seed)
     session_store.put(session)
     return {
         "session_id": session.session_id,
-        "n_photons": len(session.bits),
-        "basis_counts": {
-            "Z": session.bases.count("Z"),
-            "X": session.bases.count("X"),
-        },
-        "status": "sent",
-        "next": "POST /noclone/attack/advanced with strategy",
+        "signal_slots": len(session.bits),
+        "basis_counts": {"Z": session.bases.count("Z"), "X": session.bases.count("X")},
+        "status": "undisturbed_original_transmission",
     }
 
 
-@router.post("/attack/clone", summary="2. Attempt illegal exact clone")
+@router.post("/attack/clone")
 def attack_clone(req: SessionRequest) -> dict:
     session = session_store.get(req.session_id)
     if session is None:
-        raise HTTPException(status_code=404, detail="Unknown session_id — call /noclone/send first")
+        raise HTTPException(status_code=404, detail="Unknown session_id")
     attempt = simulate_intercept_resend(session, strategy="random")
     session_store.put(session)
     out = attempt_to_dict(attempt)
     out["session_id"] = session.session_id
-    out["next"] = f"GET /noclone/monitor/{session.session_id}"
+    out["information_proxy"] = adversary_information_proxy(attempt.qber or 0.0)
     return out
 
 
-@router.post("/attack/advanced", summary="Advanced intercept-resend strategies")
+@router.post("/attack/advanced")
 def attack_advanced(req: AttackRequest) -> dict:
     session = session_store.get(req.session_id)
     if session is None:
-        raise HTTPException(status_code=404, detail="Unknown session_id — call /noclone/send first")
+        raise HTTPException(status_code=404, detail="Unknown session_id")
     allowed = {"random", "always_Z", "always_X", "delayed", "match_oracle", "clone"}
     if req.strategy not in allowed:
         raise HTTPException(status_code=400, detail=f"strategy must be one of {sorted(allowed)}")
@@ -120,14 +128,15 @@ def attack_advanced(req: AttackRequest) -> dict:
     session_store.put(session)
     out = attempt_to_dict(attempt)
     out["session_id"] = session.session_id
+    out["information_proxy"] = adversary_information_proxy(attempt.qber or 0.0)
     return out
 
 
-@router.post("/attack/delay", summary="Delayed-measurement attack")
+@router.post("/attack/delay")
 def attack_delay(req: SessionRequest) -> dict:
     session = session_store.get(req.session_id)
     if session is None:
-        raise HTTPException(status_code=404, detail="Unknown session_id — call /noclone/send first")
+        raise HTTPException(status_code=404, detail="Unknown session_id")
     attempt = simulate_delayed_measurement(session)
     session_store.put(session)
     out = attempt_to_dict(attempt)
@@ -135,7 +144,7 @@ def attack_delay(req: SessionRequest) -> dict:
     return out
 
 
-@router.post("/stress/montecarlo", summary="Monte Carlo QBER stress test")
+@router.post("/stress/montecarlo")
 def stress_montecarlo(req: MonteCarloRequest) -> dict:
     return monte_carlo_attack(
         n=req.n,
@@ -146,7 +155,7 @@ def stress_montecarlo(req: MonteCarloRequest) -> dict:
     )
 
 
-@router.post("/stress/sweep", summary="Photon-number sweep stress test")
+@router.post("/stress/sweep")
 def stress_sweep(req: SweepRequest) -> dict:
     for n in req.sizes:
         if n < 8 or n > 512:
@@ -160,39 +169,64 @@ def stress_sweep(req: SweepRequest) -> dict:
     )
 
 
-@router.get("/monitor/{session_id}", summary="3. Check QBER alarm")
+@router.post("/analysis/finite-key")
+def analysis_finite_key(req: FiniteKeyRequest) -> dict:
+    return finite_key_bb84_estimate(req.n_sifted, req.qber, req.failure_probability)
+
+
+@router.get("/monitor/{session_id}")
 def monitor(session_id: str) -> dict:
     session = session_store.get(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Unknown session_id")
     report = monitor_session(session).__dict__
     report["last_attack"] = session.last_attack
-    report["history"] = session.history[-5:]
+    report["history"] = session.history[-8:]
+    report["information_proxy"] = adversary_information_proxy(session.qber)
     return report
 
 
-@router.get("/report/{session_id}", summary="4. Layman + technical report")
+@router.get("/report/{session_id}")
 def report(session_id: str) -> dict:
     session = session_store.get(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Unknown session_id")
-    data = layman_technical_report(session, monitor_session(session))
-    data["last_attack"] = session.last_attack
-    data["history"] = session.history
-    return data
+    return evaluation_report(session, monitor_session(session))
 
 
-@router.get("/proof/linearity", summary="Linearity contradiction demo")
+@router.get("/proof/linearity")
 def proof_linearity() -> dict:
     return linearity_contradiction_demo()
 
 
-@router.get("/proof/approx-bound", summary="Approximate cloning fidelity bound")
+@router.get("/proof/bh-cloner")
+def proof_bh() -> dict:
+    return approximate_clone_fidelity(samples=32, seed=0)
+
+
+@router.get("/proof/helstrom")
+def proof_helstrom() -> dict:
+    return helstrom_discrimination()
+
+
+@router.get("/proof/chsh")
+def proof_chsh() -> dict:
+    return chsh_bell_test(shots=2048, seed=0)
+
+
+@router.get("/proof/approx-bound")
 def proof_approx() -> dict:
-    return approximate_cloning_bound()
+    # Analytic ceiling retained for quick reference
+    return {
+        "protocol": "Universal approximate cloning ceiling",
+        "universal_approx_clone_fidelity_max": 5.0 / 6.0,
+        "exact_clone_allowed_for_unknown": False,
+        "evaluation_note": "Exact independent copy of unknown pure states is forbidden; 5/6 is the universal 1→2 fidelity ceiling.",
+        "references": ["Bužek & Hillery, Phys. Rev. A 54, 1844 (1996)"],
+    }
 
 
-@router.post("/proof/exact-clone", summary="Orthogonal OK / unknown blocked")
+@router.post("/proof/exact-clone")
 def proof_exact_clone() -> dict:
     orthogonal = exact_clone(ket0())
     unknown_error = None
@@ -203,6 +237,13 @@ def proof_exact_clone() -> dict:
         unknown_ok = False
         unknown_error = str(exc)
     return {
-        "orthogonal_clone": {"label": orthogonal.label, "fidelity": 1.0, "allowed": True},
-        "unknown_clone": {"allowed": unknown_ok, "error": unknown_error},
+        "computational_basis_repreparation": {
+            "label": orthogonal.label,
+            "fidelity": 1.0,
+            "permitted": True,
+        },
+        "unknown_state_exact_clone": {
+            "permitted": unknown_ok,
+            "error": unknown_error,
+        },
     }

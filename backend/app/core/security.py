@@ -1,4 +1,4 @@
-"""QBER monitor and attack alarm helpers."""
+"""QBER monitor and formal evaluation reporting."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from app.core.config import settings
 from app.core.nocloning import SessionState
+from app.core.qprotocols import adversary_information_proxy, finite_key_bb84_estimate
 
 
 @dataclass
@@ -31,9 +32,9 @@ def monitor_session(session: SessionState) -> MonitorReport:
     elif not session.attacked:
         status = "undisturbed_original_transmission"
     elif alarm:
-        status = "attack_detected"
+        status = "adversary_signature_detected"
     else:
-        status = "disturbed_below_threshold"
+        status = "disturbance_below_threshold"
     return MonitorReport(
         session_id=session.session_id,
         sent=session.sent,
@@ -47,40 +48,60 @@ def monitor_session(session: SessionState) -> MonitorReport:
     )
 
 
-def layman_technical_report(session: SessionState, monitor: MonitorReport) -> dict:
+def evaluation_report(session: SessionState, monitor: MonitorReport) -> dict:
+    """Formal dual-register report for research / evaluation contexts."""
+    n = len(session.bits)
+    info = adversary_information_proxy(monitor.qber)
+    finite = finite_key_bb84_estimate(max(n, 1), monitor.qber)
     return {
-        "layman": (
-            "Imagine sealed letters written in invisible ink that vanish if opened wrong. "
-            "An attacker who tries to photocopy the letter before forwarding it must open it, "
-            "and the receiver can tell the letter was disturbed."
+        "classification_marking": "RESEARCH EVALUATION ARTIFACT — NOT AN OPERATIONAL ACCREDITATION",
+        "executive_summary": (
+            "Exact independent replication of unknown non-orthogonal quantum states is excluded "
+            "by the no-cloning theorem. Under an intercept-resend adversary model, observed "
+            f"QBER={monitor.qber:.4f} against threshold {monitor.threshold:.4f} yields status "
+            f"'{monitor.status}'."
         ),
-        "technical": (
-            "By the No-Cloning Theorem, no unitary map produces an exact independent copy of "
-            "an unknown non-orthogonal state. A measure-and-resend attack on BB84 induces "
-            f"QBER={monitor.qber:.3f} (alarm threshold {monitor.threshold}). "
-            f"Session status: {monitor.status}."
+        "technical_analysis": (
+            "Protocol: BB84-style prepare-and-measure. Adversary interaction that attempts an "
+            "exact independent copy induces basis-mismatch errors with asymptotic expectation "
+            "≈25% for unbiased intercept-resend. Measured channel disturbance and information "
+            "proxies are reported below. Finite-sample phase-error bounds use Hoeffding "
+            "estimators as an evaluation proxy only."
         ),
         "keywords": [
-            "No-Cloning Theorem",
-            "Quantum mechanics",
+            "No-cloning theorem",
+            "Non-orthogonal states",
             "Exact independent copy",
             "Unknown quantum state",
-            "Attacker",
-            "Photon duplication",
-            "Delayed measurement",
-            "Undisturbed original transmission",
+            "Intercept-resend adversary",
+            "Quantum bit error rate",
+            "Holevo information",
+            "Finite-key analysis",
+            "Composable security proxy",
+            "Undisturbed transmission",
         ],
         "session": {
             "id": session.session_id,
-            "n_photons": len(session.bits),
+            "signal_slots": n,
             "attacked": session.attacked,
             "disturbed": session.disturbed,
             "qber": session.qber,
+            "last_attack": session.last_attack,
             "alarms": session.alarms,
+            "status": monitor.status,
         },
+        "information_theoretic_proxies": info,
+        "finite_key_proxy": finite,
         "citations": [
             "Wootters & Zurek, Nature 299, 802 (1982)",
             "Dieks, Phys. Lett. A 92, 271 (1982)",
             "Bennett & Brassard, BB84 (1984)",
+            "Scarani et al., Rev. Mod. Phys. 81, 1301 (2009)",
+            "Devetak & Winter, Proc. R. Soc. A 461, 207 (2005)",
         ],
     }
+
+
+# Backward-compatible alias
+def layman_technical_report(session: SessionState, monitor: MonitorReport) -> dict:
+    return evaluation_report(session, monitor)

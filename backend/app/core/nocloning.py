@@ -56,77 +56,104 @@ class SessionState:
 
 PRESENTATION_SCENARIOS = [
     {
-        "id": "classroom",
-        "name": "Classroom baseline",
-        "difficulty": "intro",
-        "n": 32,
-        "trials": 1,
-        "strategy": "random",
-        "blurb": "Single intercept-resend run — classic ~25% QBER expectation.",
-    },
-    {
-        "id": "boardroom",
-        "name": "Boardroom stress",
-        "difficulty": "hard",
-        "n": 128,
-        "trials": 40,
-        "strategy": "random",
-        "blurb": "Monte Carlo: 40 trials × 128 photons — show QBER distribution vs 11% alarm.",
-    },
-    {
-        "id": "adaptive_spy",
-        "name": "Adaptive spy (Z-biased)",
-        "difficulty": "hard",
-        "n": 96,
-        "trials": 30,
-        "strategy": "always_Z",
-        "blurb": "Attacker always measures in Z — fails hard on X-basis photons.",
-    },
-    {
-        "id": "x_locked",
-        "name": "X-locked eavesdropper",
-        "difficulty": "hard",
-        "n": 96,
-        "trials": 30,
-        "strategy": "always_X",
-        "blurb": "Symmetric to Z-bias — still cannot clone unknown states.",
-    },
-    {
-        "id": "photon_sweep",
-        "name": "Photon-number sweep",
-        "difficulty": "expert",
-        "n": 0,
-        "trials": 25,
-        "strategy": "random",
-        "sizes": [16, 32, 64, 128, 256],
-        "blurb": "Does more photons hide the attack? Spoiler: alarm rate stays high.",
-    },
-    {
-        "id": "delayed_copy",
-        "name": "Delayed measurement myth",
-        "difficulty": "hard",
+        "id": "ir_baseline",
+        "name": "Intercept-resend baseline",
+        "difficulty": "baseline",
         "n": 64,
         "trials": 20,
-        "strategy": "delayed",
-        "blurb": "Waiting does not create a free copy — interaction still disturbs.",
+        "strategy": "random",
+        "blurb": "Unbiased intercept-resend; asymptotic QBER expectation ≈ 0.25.",
     },
     {
-        "id": "approx_bound",
-        "name": "Approximate cloning bound",
-        "difficulty": "expert",
+        "id": "collective_mc",
+        "name": "Monte Carlo collective sampling",
+        "difficulty": "elevated",
+        "n": 128,
+        "trials": 50,
+        "strategy": "random",
+        "blurb": "50×128 empirical QBER distribution versus abort threshold 0.11.",
+    },
+    {
+        "id": "z_biased_adversary",
+        "name": "Z-biased measurement adversary",
+        "difficulty": "elevated",
+        "n": 128,
+        "trials": 40,
+        "strategy": "always_Z",
+        "blurb": "Fixed Z measurement; X-basis signals drive detectable error.",
+    },
+    {
+        "id": "x_biased_adversary",
+        "name": "X-biased measurement adversary",
+        "difficulty": "elevated",
+        "n": 128,
+        "trials": 40,
+        "strategy": "always_X",
+        "blurb": "Fixed X measurement; complementary-basis leakage remains detectable.",
+    },
+    {
+        "id": "blocklength_sweep",
+        "name": "Blocklength sweep",
+        "difficulty": "advanced",
+        "n": 0,
+        "trials": 30,
+        "strategy": "random",
+        "sizes": [16, 32, 64, 128, 256, 512],
+        "blurb": "QBER estimators versus blocklength; abort rate remains high under IR.",
+    },
+    {
+        "id": "delayed_interaction",
+        "name": "Delayed interaction adversary",
+        "difficulty": "elevated",
+        "n": 96,
+        "trials": 30,
+        "strategy": "delayed",
+        "blurb": "Deferred measurement still requires interaction with the unknown state.",
+    },
+    {
+        "id": "bh_cloner",
+        "name": "Bužek–Hillery approximate cloner",
+        "difficulty": "advanced",
         "n": 0,
         "trials": 1,
-        "strategy": "approx",
-        "blurb": "Universal approximate cloner fidelity ceiling (~5/6) — still not exact.",
+        "strategy": "bh_cloner",
+        "blurb": "Qiskit Operator evaluation of universal 1→2 cloner fidelity vs 5/6 ceiling.",
     },
     {
-        "id": "linearity_trap",
-        "name": "Linearity contradiction",
-        "difficulty": "expert",
+        "id": "helstrom",
+        "name": "Helstrom discrimination bound",
+        "difficulty": "advanced",
+        "n": 0,
+        "trials": 1,
+        "strategy": "helstrom",
+        "blurb": "Minimum-error discrimination of non-orthogonal BB84 alphabet states.",
+    },
+    {
+        "id": "chsh",
+        "name": "CHSH entanglement verification",
+        "difficulty": "advanced",
+        "n": 0,
+        "trials": 1,
+        "strategy": "chsh",
+        "blurb": "Aer CHSH test; |S|>2 excludes local-hidden-variable models.",
+    },
+    {
+        "id": "linearity",
+        "name": "Linearity obstruction",
+        "difficulty": "advanced",
         "n": 0,
         "trials": 1,
         "strategy": "linearity",
-        "blurb": "A map that clones |0>,|1> cannot clone |+> — fidelity gap made explicit.",
+        "blurb": "Unitary cloning of computational basis fails on diagonal states.",
+    },
+    {
+        "id": "finite_key_stress",
+        "name": "Finite-key abort stress",
+        "difficulty": "critical",
+        "n": 256,
+        "trials": 40,
+        "strategy": "random",
+        "blurb": "Large-block IR sampling with Hoeffding phase-error / rate proxies.",
     },
 ]
 
@@ -179,9 +206,9 @@ def linearity_contradiction_demo() -> dict:
         "fidelity_gap": round(1.0 - overlap, 6),
         "exact_clone_possible": False,
         "principle": "Linearity of quantum mechanics forbids a universal exact cloner",
-        "presentation_takeaway": (
-            "Even a 'perfect' cloner for the computational basis collapses on diagonal states. "
-            f"Overlap with the desired |+>|+> is only {overlap:.3f}, not 1."
+        "evaluation_note": (
+            "A unitary that clones the computational basis cannot clone diagonal states. "
+            f"Overlap with the target |+>|+> equals {overlap:.6f}."
         ),
     }
 
@@ -408,17 +435,27 @@ def photon_sweep(
 
 
 def run_scenario(scenario_id: str, seed: int | None = 0) -> dict:
+    from app.core.qprotocols import (
+        approximate_clone_fidelity,
+        chsh_bell_test,
+        finite_key_bb84_estimate,
+        helstrom_discrimination,
+    )
+
     scenario = next((s for s in PRESENTATION_SCENARIOS if s["id"] == scenario_id), None)
     if scenario is None:
         raise ValueError(f"Unknown scenario: {scenario_id}")
 
-    if scenario["strategy"] == "linearity":
-        result = linearity_contradiction_demo()
-        return {"scenario": scenario, "result": result}
-    if scenario["strategy"] == "approx":
-        result = approximate_cloning_bound(samples=2500, seed=seed)
-        return {"scenario": scenario, "result": result}
-    if scenario_id == "photon_sweep":
+    strat = scenario["strategy"]
+    if strat == "linearity":
+        return {"scenario": scenario, "result": linearity_contradiction_demo()}
+    if strat == "bh_cloner":
+        return {"scenario": scenario, "result": approximate_clone_fidelity(samples=36, seed=seed)}
+    if strat == "helstrom":
+        return {"scenario": scenario, "result": helstrom_discrimination()}
+    if strat == "chsh":
+        return {"scenario": scenario, "result": chsh_bell_test(shots=2048, seed=seed)}
+    if scenario_id == "blocklength_sweep":
         result = photon_sweep(
             sizes=scenario.get("sizes"),
             trials=scenario["trials"],
@@ -430,9 +467,20 @@ def run_scenario(scenario_id: str, seed: int | None = 0) -> dict:
     result = monte_carlo_attack(
         n=scenario["n"],
         trials=scenario["trials"],
-        strategy="delayed" if scenario["strategy"] == "delayed" else scenario["strategy"],
+        strategy="delayed" if strat == "delayed" else strat,
         seed=seed,
     )
+    if scenario_id == "finite_key_stress":
+        result["finite_key_proxy"] = finite_key_bb84_estimate(
+            n_sifted=scenario["n"],
+            qber=result["qber_mean"],
+        )
+        result["evaluation_note"] = result["finite_key_proxy"]["evaluation_note"]
+        result["presentation_takeaway"] = (
+            f"IR mean QBER={result['qber_mean']:.4f}; "
+            f"finite-key rate proxy={result['finite_key_proxy']['secret_key_rate_lower_proxy']:.4f}; "
+            f"abort rate={result['alarm_rate']:.0%}."
+        )
     return {"scenario": scenario, "result": result}
 
 

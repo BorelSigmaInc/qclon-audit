@@ -7,10 +7,18 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 router = APIRouter(tags=["documentation"])
 
-_DOC_PATH = Path(__file__).resolve().parent.parent / "static" / "doc.html"
+_STATIC = Path(__file__).resolve().parent.parent / "static"
+_INDEX = _STATIC / "index.html"
+_DOC = _STATIC / "doc.html"
+
+
+@router.get("/", response_class=HTMLResponse, include_in_schema=False)
+def landing() -> FileResponse:
+    """Product landing page (enterprise-inspired UI, original brand)."""
+    return FileResponse(_INDEX, media_type="text/html; charset=utf-8")
 
 
 @router.get("/doc", response_class=HTMLResponse, include_in_schema=True)
 def instruction_manual() -> FileResponse:
     """Human instruction manual for QClonAudit (not the OpenAPI Swagger UI)."""
-    return FileResponse(_DOC_PATH, media_type="text/html; charset=utf-8")
+    return FileResponse(_DOC, media_type="text/html; charset=utf-8")

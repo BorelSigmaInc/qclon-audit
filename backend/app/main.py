@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
 
 from app.core.capabilities import LIVE_API, PURPOSE
 from app.core.config import settings
@@ -71,7 +70,3 @@ def api_map() -> dict:
         "live_routes": LIVE_API,
     }
 
-
-@app.get("/", include_in_schema=False)
-def root() -> RedirectResponse:
-    return RedirectResponse(url="/doc")

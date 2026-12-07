@@ -2,6 +2,7 @@
 
 Cloud API that proves the **No-Cloning Theorem** and runs **Bernstein–Vazirani**.
 
+**Landing:** http://46.224.200.113:8443/  
 **Instruction manual:** http://46.224.200.113:8443/doc  
 **Try API:** http://46.224.200.113:8443/docs  
 **Route map:** http://46.224.200.113:8443/api

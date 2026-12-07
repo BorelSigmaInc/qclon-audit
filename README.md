@@ -8,9 +8,16 @@ Public repo: [BorelSigmaInc/qclon-audit](https://github.com/BorelSigmaInc/qclon-
 
 - Deploy path: `~/qclon` (does not touch `/opt` or existing projects)
 - Docker network: `qclon-net` only
-- Host bind: **`127.0.0.1:8443` only** (loopback)
+- Public API: **`http://46.224.200.113:8443`** (host port `8443` only; Redis stays internal)
 - Containers: `qclon-api`, `qclon-redis`
 - Memory caps: API 2g, Redis 512m
+
+## Public cloud access
+
+No local GPU/QPU/storage required for clients — call the hosted API:
+
+- Docs: http://46.224.200.113:8443/docs
+- Health: http://46.224.200.113:8443/health
 
 ## Quick start (local Docker)
 
@@ -33,17 +40,18 @@ curl http://127.0.0.1:8443/health
 | GET | `/noclone/monitor/{id}` | QBER monitor |
 | GET | `/noclone/report/{id}` | Layman + technical report |
 
-Docs: `http://127.0.0.1:8443/docs`
+Docs (public): `http://46.224.200.113:8443/docs`
 
 ## Hetzner deploy (from this repo)
 
 ```bash
 # on Hetzner as rrmr
-git clone git@github.com:BorelSigmaInc/qclon-audit.git ~/qclon
+git clone https://github.com/BorelSigmaInc/qclon-audit.git ~/qclon
 cd ~/qclon/backend
 cp .env.example .env
 docker compose up -d --build
 curl http://127.0.0.1:8443/health
+curl http://46.224.200.113:8443/health
 ```
 
 ## License

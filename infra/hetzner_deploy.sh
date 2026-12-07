@@ -15,9 +15,13 @@ ss -tulpn > "$AUDIT_DIR/ports_before_$TS.txt"
 docker ps -a --format '{{.Names}}\t{{.Ports}}\t{{.Status}}' > "$AUDIT_DIR/docker_before_$TS.txt"
 ls -la /opt > "$AUDIT_DIR/opt_before_$TS.txt" 2>/dev/null || true
 
-if ss -tulpn | grep -q ':8443'; then
-  echo "ERROR: port 8443 already in use — aborting to avoid conflict"
-  exit 1
+if ss -tulpn | grep -E ':8443\b' | grep -vq qclon; then
+  # Allow re-deploy of our own stack; abort only if another process owns 8443.
+  if ! docker ps --format '{{.Names}} {{.Ports}}' | grep -q 'qclon-api.*8443'; then
+    echo "ERROR: port 8443 already in use by a non-qclon process — aborting"
+    ss -tulpn | grep 8443 || true
+    exit 1
+  fi
 fi
 
 if [[ -d "$APP_DIR/.git" ]]; then

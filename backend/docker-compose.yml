@@ -1,5 +1,6 @@
 # Isolated QClonAudit stack — does not touch existing Hetzner services.
-# Binds ONLY 127.0.0.1:8443 (loopback). Own network: qclon-net.
+# Public bind: 0.0.0.0:8443 (cloud access). Own network: qclon-net.
+# Redis stays internal-only (no host port).
 
 services:
   api:
@@ -7,7 +8,7 @@ services:
     container_name: qclon-api
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8443:8000"
+      - "8443:8000"
     env_file:
       - .env
     environment:

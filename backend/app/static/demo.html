@@ -181,18 +181,21 @@
 
         
         <div id="graphs-panel" class="mt-8 sm:mt-12 border border-[#e9ecef]">
-          <div class="p-4 sm:p-6 border-b border-[#f8f9fa]">
-            <h3 class="text-[1.6rem] font-normal m-0">Measurement graphs</h3>
-            <p class="text-[1.1rem] text-[#6c757d] mt-2 mb-0">Shown only after evaluations return numeric samples.</p>
+          <div class="p-4 sm:p-6 border-b border-[#f8f9fa] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-[1.6rem] font-normal m-0">Measurement graphs</h3>
+              <p id="graphStatus" class="text-[1.1rem] text-[#6c757d] mt-2 mb-0">Awaiting live samples. Hover bars for exact values.</p>
+            </div>
+            <button id="btnRefreshCharts" type="button" class="px-4 py-2 text-[1.1rem] border border-[#dee2e6] bg-white hover:bg-black hover:text-white">Redraw charts</button>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
             <div class="p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[#e9ecef]">
               <div class="text-[1rem] text-[#6c757d] mb-3">QBER histogram (Monte Carlo)</div>
-              <canvas id="chartHist" width="640" height="260" class="w-full border border-[#e9ecef] bg-white"></canvas>
+              <canvas id="chartHist" class="w-full border border-[#e9ecef] bg-white" style="height:280px"></canvas>
             </div>
             <div class="p-4 sm:p-6">
               <div class="text-[1rem] text-[#6c757d] mb-3">Key measured values</div>
-              <canvas id="chartMetrics" width="640" height="260" class="w-full border border-[#e9ecef] bg-white"></canvas>
+              <canvas id="chartMetrics" class="w-full border border-[#e9ecef] bg-white" style="height:280px"></canvas>
             </div>
           </div>
         </div>
@@ -248,36 +251,76 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
   </div>
 
   <script src="/static/nav.js"></script>
-  <script src="/static/charts.js"></script>
+  <script src="/static/charts.js?v=2"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const fmt = (v, d = 6) => (v == null || Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(d));
     const pct = (v) => (v == null ? "—" : (Number(v) * 100).toFixed(2) + "%");
     let lastDossier = null;
     let lastHistogram = null;
+    let histMeta = null;
+    const liveMetrics = {};
 
-    function initCharts() {
-      if (!window.MaerCharts) return;
-      MaerCharts.qberHistogram($("chartHist"), lastHistogram, 0.11);
-      MaerCharts.metricBars($("chartMetrics"), []);
+    function metricRows() {
+      const order = [
+        ["qber_mean", "QBER mean", 0.25],
+        ["alarm_rate", "Alarm rate", 1],
+        ["fidelity", "Copy fidelity F", 5 / 6],
+        ["helstrom", "Helstrom P*", null],
+        ["chsh", "CHSH |S|", 2],
+        ["bv", "BV success", 1],
+        ["fk_rate", "Finite-key rate", 0],
+      ];
+      return order
+        .filter(([k]) => liveMetrics[k] != null && !Number.isNaN(Number(liveMetrics[k])))
+        .map(([k, label, ref]) => ({
+          label,
+          value: Number(liveMetrics[k]),
+          ref: ref == null ? undefined : ref,
+          note: liveMetrics[k + "_note"] || "",
+        }));
     }
 
-    function renderMetricBarsFromDossier(d) {
-      if (!window.MaerCharts || !d || !d.measurements) return;
+    function redrawCharts() {
+      if (!window.MaerCharts) return;
+      MaerCharts.qberHistogram($("chartHist"), lastHistogram, histMeta?.threshold ?? 0.11, histMeta);
+      MaerCharts.metricBars($("chartMetrics"), metricRows());
+      const nMetrics = metricRows().length;
+      const nBins = lastHistogram ? lastHistogram.length : 0;
+      $("graphStatus").textContent = nBins || nMetrics
+        ? `Live samples: histogram bins=${nBins || 0}, metrics=${nMetrics}. Hover for exact values.`
+        : "Awaiting live samples. Run an evaluation or Generate Scientific Report.";
+    }
+
+    function initCharts() { redrawCharts(); }
+
+    function ingestDossier(d) {
+      if (!d || !d.measurements) return;
       const m = d.measurements;
-      const rows = [
-        { label: "QBER mean", value: m.intercept_resend_monte_carlo?.qber_mean, ref: 0.25 },
-        { label: "Copy fidelity F", value: m.buzek_hillery_cloner?.mean_copy_fidelity, ref: 5 / 6 },
-        { label: "Helstrom P*", value: m.helstrom_discrimination?.optimal_success_probability },
-        { label: "CHSH |S|", value: Math.abs(m.chsh_bell_test?.S_CHSH || 0), ref: 2 },
-        { label: "BV success", value: m.bernstein_vazirani?.success_probability },
-      ].filter((r) => r.value != null && !Number.isNaN(Number(r.value)));
-      MaerCharts.metricBars($("chartMetrics"), rows);
-      const hist = m.intercept_resend_monte_carlo?.histogram;
-      if (hist && hist.length) {
-        lastHistogram = hist;
-        MaerCharts.qberHistogram($("chartHist"), hist, m.intercept_resend_monte_carlo.abort_threshold || 0.11);
+      const ir = m.intercept_resend_monte_carlo || {};
+      const bh = m.buzek_hillery_cloner || {};
+      const he = m.helstrom_discrimination || {};
+      const ch = m.chsh_bell_test || {};
+      const bv = m.bernstein_vazirani || {};
+      const fk = m.finite_key_proxy || {};
+      if (ir.qber_mean != null) liveMetrics.qber_mean = Number(ir.qber_mean);
+      if (ir.alarm_rate != null) liveMetrics.alarm_rate = Number(ir.alarm_rate);
+      if (bh.mean_copy_fidelity != null) liveMetrics.fidelity = Number(bh.mean_copy_fidelity);
+      if (he.optimal_success_probability != null) liveMetrics.helstrom = Number(he.optimal_success_probability);
+      if (ch.S_CHSH != null) liveMetrics.chsh = Math.abs(Number(ch.S_CHSH));
+      if (bv.success_probability != null) liveMetrics.bv = Number(bv.success_probability);
+      if (fk.secret_key_rate_lower_proxy != null) liveMetrics.fk_rate = Number(fk.secret_key_rate_lower_proxy);
+      if (ir.histogram && ir.histogram.length) {
+        lastHistogram = ir.histogram;
+        histMeta = {
+          threshold: Number(ir.abort_threshold || 0.11),
+          mean: Number(ir.qber_mean),
+          n_photons: ir.n_photons,
+          trials: ir.trials,
+          alarm_rate: ir.alarm_rate,
+        };
       }
+      redrawCharts();
     }
 
     const CARDS = [
@@ -483,7 +526,7 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
         lastDossier = d;
         raw(d);
         applyDossierToCards(d);
-        renderMetricBarsFromDossier(d);
+        ingestDossier(d);
         note(
           `${d.classification_marking}\n\n` +
           `${d.title}\nGenerated (UTC): ${d.generated_at_utc}\nSeed: ${d.seed}\nVersion: ${d.version}\n\n` +
@@ -512,19 +555,27 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
           raw(data);
           const r = data.result || {};
           if (r.qber_mean != null) {
-            const target = id === "finite_key_stress" ? "finite_key_stress" : "collective_mc";
-            if (target === "collective_mc") {
+            liveMetrics.qber_mean = Number(r.qber_mean);
+            liveMetrics.alarm_rate = Number(r.alarm_rate || 0);
+            if (id !== "finite_key_stress") {
               setMetric("collective_mc", "qber", fmt(r.qber_mean));
               setMetric("collective_mc", "alarm", pct(r.alarm_rate));
               setMetric("collective_mc", "n", String(r.n_photons || $("scale").value));
               setMetric("collective_mc", "trials", String(r.trials || "—"));
             }
           }
-          if (r.histogram && window.MaerCharts) {
+          if (r.histogram && r.histogram.length) {
             lastHistogram = r.histogram;
-            MaerCharts.qberHistogram($("chartHist"), r.histogram, r.threshold || 0.11);
+            histMeta = {
+              threshold: Number(r.threshold || 0.11),
+              mean: Number(r.qber_mean),
+              n_photons: r.n_photons,
+              trials: r.trials,
+              alarm_rate: r.alarm_rate,
+            };
           }
           if (r.finite_key_proxy) {
+            liveMetrics.fk_rate = Number(r.finite_key_proxy.secret_key_rate_lower_proxy);
             setMetric("finite_key_stress", "rate", fmt(r.finite_key_proxy.secret_key_rate_lower_proxy));
             setMetric("finite_key_stress", "phase", fmt(r.finite_key_proxy.phase_error_upper_bound));
             setMetric("finite_key_stress", "entropy", fmt(r.finite_key_proxy.binary_entropy_qber));
@@ -534,6 +585,7 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
               method: "POST",
               body: JSON.stringify({ n_sifted: r.n_photons || 256, qber: r.qber_mean }),
             });
+            liveMetrics.fk_rate = Number(fk.secret_key_rate_lower_proxy);
             setMetric("finite_key_stress", "rate", fmt(fk.secret_key_rate_lower_proxy));
             setMetric("finite_key_stress", "phase", fmt(fk.phase_error_upper_bound));
             setMetric("finite_key_stress", "entropy", fmt(fk.binary_entropy_qber));
@@ -543,6 +595,7 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
         } else if (id === "bh_cloner") {
           const d = await api("/noclone/proof/bh-cloner");
           raw(d);
+          liveMetrics.fidelity = Number(d.mean_copy_fidelity);
           setMetric("bh_cloner", "fidelity", fmt(d.mean_copy_fidelity));
           setMetric("bh_cloner", "std", fmt(d.std));
           setMetric("bh_cloner", "ceiling", fmt(d.analytic_ceiling));
@@ -554,6 +607,7 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
             body: JSON.stringify({ secret: "1011", shots: 2048, noise_level: 0 }),
           });
           raw(d);
+          liveMetrics.bv = Number(d.success_probability);
           setMetric("bv", "measured", String(d.measured));
           setMetric("bv", "psuccess", fmt(d.success_probability));
           setMetric("bv", "shots", String(d.shots || 2048));
@@ -562,6 +616,7 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
         } else if (id === "helstrom") {
           const d = await api("/noclone/proof/helstrom");
           raw(d);
+          liveMetrics.helstrom = Number(d.optimal_success_probability);
           setMetric("helstrom", "psuccess", fmt(d.optimal_success_probability));
           setMetric("helstrom", "perror", fmt(d.minimum_error_probability));
           setMetric("helstrom", "overlap", fmt(d.state_overlap));
@@ -570,12 +625,14 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
         } else if (id === "chsh") {
           const d = await api("/noclone/proof/chsh");
           raw(d);
+          liveMetrics.chsh = Math.abs(Number(d.S_CHSH));
           setMetric("chsh", "S", fmt(d.S_CHSH));
           setMetric("chsh", "classical", fmt(d.classical_bound || 2));
           setMetric("chsh", "tsirelson", fmt(d.tsirelson_bound));
           setMetric("chsh", "violation", d.violates_local_realism ? "yes" : "no");
           note(d.evaluation_note || "CHSH correlator.");
         }
+        redrawCharts();
         setStatus(`complete · ${id}`);
       } catch (e) {
         showErr(e);
@@ -630,17 +687,21 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
       clearErr();
       lastDossier = null;
       lastHistogram = null;
+      histMeta = null;
+      Object.keys(liveMetrics).forEach((k) => delete liveMetrics[k]);
       CARDS.forEach((c) => { metricState[c.id] = { ...c.defaults }; });
       renderCards($("search").value);
       note("Generate a scientific report to populate measured facts.");
       raw({ status: "idle", product: "MAER 1.0", org: "BorelSigmaInc" });
-      initCharts();
+      redrawCharts();
       setStatus("ready · RESEARCH EVALUATION ARTIFACT");
     });
+    $("btnRefreshCharts").addEventListener("click", () => redrawCharts());
+    window.addEventListener("resize", () => redrawCharts());
 
     renderCards();
     seedFloatFx();
-    initCharts();
+    redrawCharts();
   </script>
 </body>
 </html>

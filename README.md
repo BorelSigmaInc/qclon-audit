@@ -1,21 +1,34 @@
 # QClonAudit
 
-Cloud API that proves the **No-Cloning Theorem** and runs **Bernstein–Vazirani**.
+Research evaluation API for the no-cloning theorem, approximate cloning fidelity, Helstrom discrimination, CHSH tests, finite-key proxies, and Bernstein–Vazirani recovery.
 
-**Landing:** http://46.224.200.113:8443/  
-**Live demo:** http://46.224.200.113:8443/demo  
-**Instruction manual:** http://46.224.200.113:8443/doc  
-**Try API:** http://46.224.200.113:8443/docs  
+**Program:** http://46.224.200.113:8443/  
+**Evaluation:** http://46.224.200.113:8443/demo  
+**Manual:** http://46.224.200.113:8443/doc  
+**OpenAPI page:** http://46.224.200.113:8443/openapi  
+**Swagger:** http://46.224.200.113:8443/docs  
+**Scientific report (Markdown):** http://46.224.200.113:8443/noclone/report/scientific.md?seed=11  
+**Scientific report (JSON):** http://46.224.200.113:8443/noclone/report/scientific?seed=11  
 **Route map:** http://46.224.200.113:8443/api
 
-## What it does
+## What it measures
 
-1. Start a BB84 send session  
-2. Attempt an illegal exact clone → disturbance + QBER alarm  
-3. Read monitor / report  
-4. Optionally run Bernstein–Vazirani on the server simulator  
+1. Intercept-resend QBER distribution versus abort threshold  
+2. Bužek–Hillery mean copy fidelity versus ceiling 5/6  
+3. Helstrom optimal success / error probabilities  
+4. CHSH correlator S versus classical and Tsirelson bounds  
+5. Bernstein–Vazirani hidden-string recovery on Aer  
+6. Finite-key rate proxies from observed QBER  
 
-Clients need no local GPU, QPU, or heavy storage.
+Marking: `RESEARCH EVALUATION ARTIFACT — NOT AN OPERATIONAL ACCREDITATION`
+
+## Download scientific report
+
+```bash
+BASE=http://46.224.200.113:8443
+curl -fsSL "$BASE/noclone/report/scientific.md?seed=11" -o QClonAudit_report.md
+curl -fsS "$BASE/noclone/report/scientific?seed=11" | jq '.facts, .measurements'
+```
 
 ## Deploy (Hetzner)
 

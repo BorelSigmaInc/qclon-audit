@@ -4,231 +4,226 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>QClonAudit — Instruction Manual</title>
-  <style>
-    :root {
-      --bg: #f7f4ef;
-      --ink: #1c1917;
-      --muted: #57534e;
-      --panel: #ffffff;
-      --line: #e7e5e4;
-      --accent: #0f766e;
-      --code: #1c1917;
-      --code-bg: #f5f5f4;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-    }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-    h1 {
-      font-size: 2rem;
-      line-height: 1.2;
-      margin: 0 0 0.5rem;
-      letter-spacing: -0.02em;
-    }
-    .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: 1.05rem; }
-    .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
-    .links a {
-      display: inline-block;
-      padding: 0.45rem 0.8rem;
-      border-radius: 6px;
-      text-decoration: none;
-      font-family: "IBM Plex Sans", system-ui, sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    .links a.primary { background: var(--accent); color: #fff; }
-    .links a.secondary { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
-    h2 {
-      font-size: 1.25rem;
-      margin: 2rem 0 0.6rem;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--line);
-    }
-    h2:first-of-type { border-top: 0; padding-top: 0; }
-    p, li { font-size: 1.02rem; }
-    p { margin: 0.5rem 0; }
-    ol, ul { margin: 0.4rem 0 0.8rem; padding-left: 1.25rem; }
-    li { margin: 0.35rem 0; }
-    .box {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 1rem 1.1rem;
-      margin: 0.8rem 0;
-    }
-    .box strong { font-family: "IBM Plex Sans", system-ui, sans-serif; }
-    code, pre {
-      font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-      font-size: 0.86rem;
-    }
-    code {
-      background: var(--code-bg);
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-    }
-    pre {
-      background: var(--code);
-      color: #f5f5f4;
-      border-radius: 8px;
-      padding: 0.9rem 1rem;
-      overflow-x: auto;
-      margin: 0.6rem 0 1rem;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: "IBM Plex Sans", system-ui, sans-serif;
-      font-size: 0.9rem;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    th, td {
-      text-align: left;
-      padding: 0.55rem 0.65rem;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-    th { background: #fafaf9; color: var(--muted); font-weight: 600; }
-    tr:last-child td { border-bottom: 0; }
-    .note {
-      font-family: "IBM Plex Sans", system-ui, sans-serif;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    footer {
-      margin-top: 2.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-family: "IBM Plex Sans", system-ui, sans-serif;
-      font-size: 0.85rem;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/theme.css" />
 </head>
 <body>
-  <div class="wrap">
-    <h1>QClonAudit Instruction Manual</h1>
-    <p class="sub">
-      A cloud API that demonstrates the <strong>No-Cloning Theorem</strong>
-      and runs the <strong>Bernstein–Vazirani</strong> algorithm.
-      You call it from any device — no local GPU, QPU, or heavy install.
-    </p>
-
-    <div class="links">
-      <a class="primary" href="/docs">Try the API</a>
-      <a class="secondary" href="/">Landing</a>
-      <a class="secondary" href="/api">API map (JSON)</a>
-      <a class="secondary" href="/health">Health</a>
-      <a class="secondary" href="/infra/host">Server resources</a>
+  <nav class="q-nav">
+    <div class="q-nav-inner">
+      <a class="q-brand" href="/">QClonAudit</a>
+      <ul class="q-links">
+        <li><a href="/">Program</a></li>
+        <li><a href="/demo">Evaluation</a></li>
+        <li><a class="active" href="/doc">Manual</a></li>
+        <li><a href="/openapi">OpenAPI</a></li>
+        <li><a href="/docs">Try API</a></li>
+        <li><a href="/api">Route map</a></li>
+      </ul>
+      <div class="q-mark" aria-hidden="true">Q</div>
     </div>
+  </nav>
 
-    <h2>1. What this program is for</h2>
-    <div class="box">
+  <header class="q-hero">
+    <div class="q-hero-inner">
+      <h1>Instruction Manual</h1>
       <p>
-        <strong>      Protocol statement:</strong> exact independent replication of unknown non-orthogonal
-        quantum states is excluded. Intercept-resend interaction induces detectable QBER.
+        Operational and mathematical guide for the QClonAudit evaluation service.
+        Intended for independent reproduction of every live claim.
+      </p>
+      <div class="q-actions">
+        <a class="q-btn" href="/demo">Open evaluation</a>
+        <a class="q-btn sec" href="/openapi">OpenAPI reference</a>
+        <a class="q-btn sec" href="/noclone/report/scientific.md?seed=11">Download scientific report</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="q-section">
+    <div class="q-wrap q-prose">
+      <h2>1. Scope</h2>
+      <p>
+        QClonAudit is a research evaluation API. It does not claim product accreditation,
+        cryptographic certification, or device-independent security for a physical QKD link.
+        Reported quantities are simulation-backed research artifacts with explicit marking
+        <code>RESEARCH EVALUATION ARTIFACT</code>.
       </p>
       <p>
-        <strong>This server</strong> lets you run that proof as an API:
-        send a session → attempt a clone attack → see the QBER alarm and a short report.
-        It also recovers a hidden bitstring with Bernstein–Vazirani on a quantum simulator.
+        The service demonstrates: (i) the no-cloning obstruction and measurable disturbance under
+        intercept-resend; (ii) the Bužek–Hillery approximate cloning ceiling; (iii) Helstrom
+        discrimination; (iv) CHSH correlators; (v) finite-key rate proxies; (vi) Bernstein–Vazirani
+        hidden-string recovery on Qiskit Aer.
       </p>
-    </div>
 
-    <h2>2. Two pages (do not confuse them)</h2>
-    <table>
-      <thead><tr><th>URL</th><th>What it is</th></tr></thead>
-      <tbody>
-        <tr><td><code>/doc</code></td><td>This instruction manual (human guide)</td></tr>
-        <tr><td><code>/docs</code></td><td>Swagger UI — click “Try it out” to call endpoints</td></tr>
-      </tbody>
-    </table>
+      <h2>2. Mathematical background</h2>
+      <div class="q-eq">
+        <span class="tag">Linearity obstruction</span>
+        Suppose U(|0⟩⊗|0⟩)=|0⟩⊗|0⟩ and U(|1⟩⊗|0⟩)=|1⟩⊗|1⟩.<br />
+        Then U((|0⟩+|1⟩)/√2 ⊗ |0⟩) = (|00⟩+|11⟩)/√2 ≠ |+⟩⊗|+⟩.<br />
+        Hence no unitary implements exact cloning on a basis and on a superposition simultaneously.
+      </div>
+      <p></p>
+      <div class="q-eq">
+        <span class="tag">BB84 intercept-resend</span>
+        On sifted bits, a random-basis intercept-resend adversary yields<br />
+        E[QBER] = 1/4. Abort if empirical QBER ≥ τ (default τ = 0.11).
+      </div>
+      <p></p>
+      <div class="q-eq">
+        <span class="tag">Approximate cloning</span>
+        Universal qubit 1→2 cloner (Bužek–Hillery): mean copy fidelity F = 5/6.<br />
+        QClonAudit evaluates the isometry as a Qiskit Operator and reports mean_copy_fidelity.
+      </div>
+      <p></p>
+      <div class="q-eq">
+        <span class="tag">Helstrom</span>
+        For equal-prior pure states |φ⟩, |ψ⟩ with overlap c = |⟨φ|ψ⟩|,<br />
+        P_success* = (1 + √(1 − |c|²)) / 2.
+      </div>
+      <p></p>
+      <div class="q-eq">
+        <span class="tag">CHSH</span>
+        S = ⟨A₀B₀⟩ + ⟨A₀B₁⟩ + ⟨A₁B₀⟩ − ⟨A₁B₁⟩.<br />
+        Local-hidden-variable models: |S| ≤ 2. Quantum mechanics: |S| ≤ 2√2.
+      </div>
+      <p></p>
+      <div class="q-eq">
+        <span class="tag">Finite-key proxy (illustrative)</span>
+        Phase-error upper bound via Hoeffding; secret-key rate lower proxy<br />
+        r ≳ 1 − h(q) − h(φ̂) with binary entropy h. ε-failure is an input parameter.
+      </div>
 
-    <h2>3. Workflow A — No-Cloning audit</h2>
-    <ol>
-      <li>Call <code>POST /noclone/send</code> → you get a <code>session_id</code>.</li>
-      <li>Call <code>POST /noclone/attack/clone</code> with that id → clone is blocked; channel is disturbed.</li>
-      <li>Call <code>GET /noclone/monitor/{session_id}</code> → QBER + alarm.</li>
-      <li>Call <code>GET /noclone/report/{session_id}</code> → layman + technical explanation.</li>
-    </ol>
-    <pre>BASE=http://46.224.200.113:8443
+      <div class="q-grid-2" style="margin-top:2rem">
+        <div class="fig-frame"><canvas data-fig="cloningMap" width="640" height="240"></canvas></div>
+        <div class="fig-frame"><canvas data-fig="interceptResend" width="640" height="240"></canvas></div>
+        <div class="fig-frame"><canvas data-fig="fidelityBound" width="640" height="240"></canvas></div>
+        <div class="fig-frame"><canvas data-fig="chshRegion" width="640" height="240"></canvas></div>
+        <div class="fig-frame"><canvas data-fig="bvCircuit" width="640" height="240"></canvas></div>
+        <div class="fig-frame"><canvas data-fig="bb84Bases" width="640" height="240"></canvas></div>
+      </div>
 
+      <h2>3. Surfaces (do not confuse)</h2>
+      <table class="q-table">
+        <thead><tr><th>URL</th><th>Content</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Program overview</td></tr>
+          <tr><td><code>/demo</code></td><td>Interactive evaluation console</td></tr>
+          <tr><td><code>/doc</code></td><td>This manual</td></tr>
+          <tr><td><code>/openapi</code></td><td>Human OpenAPI reference (same shell)</td></tr>
+          <tr><td><code>/docs</code></td><td>Interactive Swagger tester</td></tr>
+          <tr><td><code>/openapi.json</code></td><td>Machine schema</td></tr>
+        </tbody>
+      </table>
+
+      <h2>4. Workflow A — session audit</h2>
+      <ol>
+        <li><code>POST /noclone/send</code> with <code>{"n":64,"seed":7}</code> → <code>session_id</code>.</li>
+        <li><code>POST /noclone/attack/advanced</code> with strategy <code>random|always_Z|always_X|delayed</code>.</li>
+        <li><code>GET /noclone/monitor/{session_id}</code> → QBER and alarm boolean.</li>
+        <li><code>GET /noclone/report/{session_id}</code> → marked executive and technical text.</li>
+      </ol>
+      <pre class="q-pre">BASE=http://46.224.200.113:8443
 SID=$(curl -s -X POST $BASE/noclone/send \
   -H 'Content-Type: application/json' \
-  -d '{"n":32,"seed":7}' | jq -r .session_id)
-
-curl -s -X POST $BASE/noclone/attack/clone \
+  -d '{"n":64,"seed":7}' | jq -r .session_id)
+curl -s -X POST $BASE/noclone/attack/advanced \
   -H 'Content-Type: application/json' \
-  -d "{\"session_id\":\"$SID\"}" | jq
-
+  -d "{\"session_id\":\"$SID\",\"strategy\":\"random\"}" | jq
 curl -s $BASE/noclone/monitor/$SID | jq
 curl -s $BASE/noclone/report/$SID | jq</pre>
 
-    <h2>4. Workflow B — Bernstein–Vazirani</h2>
-    <p>Recover a secret bitstring in one shot on the server’s Aer simulator:</p>
-    <pre>curl -s -X POST http://46.224.200.113:8443/quantum/bv \
+      <h2>5. Workflow B — catalog scenarios</h2>
+      <p>
+        <code>GET /noclone/scenarios</code> lists presentation scenarios.
+        <code>POST /noclone/scenarios/run</code> with <code>scenario_id</code> executes one evaluation.
+        Useful identifiers: <code>collective_mc</code>, <code>bh_cloner</code>, <code>helstrom</code>,
+        <code>chsh</code>, <code>finite_key_stress</code>, <code>blocklength_sweep</code>.
+      </p>
+      <pre class="q-pre">curl -s $BASE/noclone/scenarios | jq
+curl -s -X POST $BASE/noclone/scenarios/run \
   -H 'Content-Type: application/json' \
-  -d '{"secret":"1011","shots":256}' | jq</pre>
-    <p class="note">Expect <code>measured</code> equal to <code>secret</code> and <code>success: true</code>.</p>
+  -d '{"scenario_id":"bh_cloner","seed":11}' | jq</pre>
 
-    <h2>5. Workflow C — Use server RAM/CPU (optional)</h2>
-    <p>Runs on Hetzner (30&nbsp;GB RAM / 16&nbsp;vCPU). Your device only sends the HTTP request.</p>
-    <pre>curl -s -X POST http://46.224.200.113:8443/ram/benchmark \
+      <h2>6. Workflow C — Bernstein–Vazirani</h2>
+      <pre class="q-pre">curl -s -X POST $BASE/quantum/bv \
   -H 'Content-Type: application/json' \
-  -d '{"megabytes":256}' | jq
+  -d '{"secret":"1011","shots":2048,"noise_level":0.0}' | jq</pre>
+      <p class="q-note">Expect <code>measured == secret</code> at zero noise with high success probability.</p>
 
-curl -s http://46.224.200.113:8443/infra/host | jq</pre>
+      <h2>7. Workflow D — information proxies</h2>
+      <pre class="q-pre">curl -s -X POST $BASE/noclone/analysis/finite-key \
+  -H 'Content-Type: application/json' \
+  -d '{"n_sifted":256,"qber":0.25,"failure_probability":1e-10}' | jq
+curl -s $BASE/noclone/proof/helstrom | jq
+curl -s $BASE/noclone/proof/chsh | jq
+curl -s $BASE/noclone/proof/bh-cloner | jq</pre>
 
-    <h2>6. Live endpoints (only what works today)</h2>
-    <table>
-      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td>POST</td><td>/noclone/send</td><td>Start audit session</td></tr>
-        <tr><td>POST</td><td>/noclone/attack/clone</td><td>Illegal clone attempt</td></tr>
-        <tr><td>POST</td><td>/noclone/attack/delay</td><td>Delayed-measurement attack</td></tr>
-        <tr><td>GET</td><td>/noclone/monitor/{id}</td><td>QBER monitor</td></tr>
-        <tr><td>GET</td><td>/noclone/report/{id}</td><td>Human report</td></tr>
-        <tr><td>POST</td><td>/quantum/bv</td><td>Bernstein–Vazirani</td></tr>
-        <tr><td>POST</td><td>/ram/benchmark</td><td>Server RAM demo</td></tr>
-        <tr><td>GET</td><td>/infra/host</td><td>Host CPU/RAM</td></tr>
-        <tr><td>GET</td><td>/infra/redis</td><td>Redis status</td></tr>
-        <tr><td>GET</td><td>/gpu/status</td><td>GPU proxy (optional)</td></tr>
-        <tr><td>GET</td><td>/api</td><td>Full live route map</td></tr>
-      </tbody>
-    </table>
-    <p class="note">Roadmap algorithms (Grover, VQE, LoRA, …) are listed under <code>/capabilities</code> → <code>roadmap</code>. They are not callable yet.</p>
+      <h2>8. Stress evaluations</h2>
+      <pre class="q-pre">curl -s -X POST $BASE/noclone/stress/montecarlo \
+  -H 'Content-Type: application/json' \
+  -d '{"n":128,"trials":50,"strategy":"random","seed":11}' | jq
+curl -s -X POST $BASE/noclone/stress/sweep \
+  -H 'Content-Type: application/json' \
+  -d '{"trials":25,"strategy":"random","seed":11}' | jq</pre>
 
-    <h2>7. Dependencies</h2>
-    <table>
-      <thead><tr><th>Dependency</th><th>Why</th></tr></thead>
-      <tbody>
-        <tr><td>FastAPI + Uvicorn</td><td>HTTP API</td></tr>
-        <tr><td>Qiskit + Aer</td><td>Quantum simulator for BV</td></tr>
-        <tr><td>NumPy</td><td>Math + RAM workloads</td></tr>
-        <tr><td>Redis</td><td>Sessions shared across workers</td></tr>
-        <tr><td>Docker Compose</td><td>Isolated deploy on Hetzner</td></tr>
-        <tr><td>GPU_ENDPOINT (optional)</td><td>Vast.ai GPU proxy</td></tr>
-      </tbody>
-    </table>
+      <h2>9. Live endpoint index</h2>
+      <table class="q-table">
+        <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>POST</td><td>/noclone/send</td><td>Prepare BB84 session</td></tr>
+          <tr><td>POST</td><td>/noclone/attack/clone</td><td>Exact-clone attempt</td></tr>
+          <tr><td>POST</td><td>/noclone/attack/advanced</td><td>Strategy-parameterized IR</td></tr>
+          <tr><td>POST</td><td>/noclone/attack/delay</td><td>Delayed measurement</td></tr>
+          <tr><td>GET</td><td>/noclone/monitor/{id}</td><td>QBER monitor</td></tr>
+          <tr><td>GET</td><td>/noclone/report/{id}</td><td>Formal report</td></tr>
+          <tr><td>GET</td><td>/noclone/scenarios</td><td>Scenario catalog</td></tr>
+          <tr><td>POST</td><td>/noclone/scenarios/run</td><td>Run scenario</td></tr>
+          <tr><td>POST</td><td>/noclone/stress/montecarlo</td><td>QBER histogram</td></tr>
+          <tr><td>POST</td><td>/noclone/stress/sweep</td><td>Blocklength sweep</td></tr>
+          <tr><td>GET</td><td>/noclone/proof/bh-cloner</td><td>F ≤ 5/6 check</td></tr>
+          <tr><td>GET</td><td>/noclone/proof/helstrom</td><td>Discrimination bound</td></tr>
+          <tr><td>GET</td><td>/noclone/proof/chsh</td><td>CHSH correlator</td></tr>
+          <tr><td>GET</td><td>/noclone/proof/linearity</td><td>Linearity demo</td></tr>
+          <tr><td>POST</td><td>/noclone/analysis/finite-key</td><td>Rate proxy</td></tr>
+          <tr><td>POST</td><td>/quantum/bv</td><td>Bernstein–Vazirani</td></tr>
+          <tr><td>GET</td><td>/infra/host</td><td>Host resources</td></tr>
+          <tr><td>GET</td><td>/health</td><td>Liveness</td></tr>
+        </tbody>
+      </table>
 
-    <h2>8. Server facts</h2>
-    <ul>
-      <li>Public base: <code>http://46.224.200.113:8443</code></li>
-      <li>Host: ~30&nbsp;GB RAM, 16&nbsp;vCPU (AMD EPYC)</li>
-      <li>This app’s caps: API 6&nbsp;GB · Redis 4&nbsp;GB (rest left for other services)</li>
-      <li>Source: <a href="https://github.com/BorelSigmaInc/qclon-audit">github.com/BorelSigmaInc/qclon-audit</a></li>
-    </ul>
+      <h2>10. Host and dependencies</h2>
+      <ul>
+        <li>Public base: <code>http://46.224.200.113:8443</code></li>
+        <li>Compute: AMD EPYC, 16 vCPU, ~30 GB RAM (API capped, Redis capped)</li>
+        <li>Stack: FastAPI, Uvicorn, Qiskit, Qiskit Aer, NumPy, Redis, Docker Compose</li>
+        <li>Source: <a href="https://github.com/BorelSigmaInc/qclon-audit">github.com/BorelSigmaInc/qclon-audit</a></li>
+      </ul>
 
-    <footer>
-      BorelSigmaInc · QClonAudit · Citations: Wootters &amp; Zurek (1982), Dieks (1982), Bennett &amp; Brassard BB84 (1984)
-    </footer>
-  </div>
+      <h2>11. How to read results</h2>
+      <ul>
+        <li><code>alarm: true</code> means empirical QBER crossed the abort threshold.</li>
+        <li><code>mean_copy_fidelity</code> near 0.833 supports the BH ceiling, not exact cloning.</li>
+        <li><code>S_CHSH</code> with |S| &gt; 2 is inconsistent with local-hidden-variable models in the simulated circuit.</li>
+        <li>Finite-key fields are proxies for discussion; they are not a full security proof for a deployed link.</li>
+      </ul>
+
+      <h2>12. Citation anchors</h2>
+      <ul>
+        <li>Wootters &amp; Zurek, Nature 299, 802 (1982).</li>
+        <li>Dieks, Phys. Lett. A 92, 271 (1982).</li>
+        <li>Bennett &amp; Brassard, BB84 (1984).</li>
+        <li>Bužek &amp; Hillery, Phys. Rev. A 54, 1844 (1996).</li>
+        <li>Bernstein &amp; Vazirani, SIAM J. Comput. 26, 1411 (1997).</li>
+        <li>Clauser, Horne, Shimony, Holt, Phys. Rev. Lett. 23, 880 (1969).</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="q-footer">
+    <div>QClonAudit instruction manual</div>
+    <div class="sub">BorelSigma Inc. · RESEARCH EVALUATION ARTIFACT</div>
+  </footer>
+  <script src="/static/figures.js"></script>
 </body>
 </html>

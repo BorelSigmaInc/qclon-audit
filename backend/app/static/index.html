@@ -3,459 +3,212 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>QClonAudit — BorelSigmaInc</title>
+  <title>QClonAudit — Quantum Protocol Evaluation Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --ink: #161616;
-      --muted: #525252;
-      --line: #e0e0e0;
-      --paper: #ffffff;
-      --wash: #f4f4f4;
-      --accent: #0f766e;
-      --accent-ink: #115e59;
-      --dark: #0b0b0b;
-      --dark-2: #1a1a1a;
-      --mint: #99f6e4;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: Manrope, sans-serif;
-      color: var(--ink);
-      background: var(--paper);
-      line-height: 1.5;
-    }
-    a { color: inherit; }
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.85rem 1.5rem;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 0.55rem;
-      text-decoration: none;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .brand span { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.1rem;
-      font-size: 0.92rem;
-    }
-    .nav-links a { text-decoration: none; color: var(--muted); }
-    .nav-links a:hover { color: var(--ink); }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      padding: 0.7rem 1.05rem;
-      border-radius: 0;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: transform 180ms ease, background 180ms ease, color 180ms ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-ink); }
-    .btn-ghost {
-      background: transparent;
-      color: var(--ink);
-      border-bottom: 1px solid var(--ink);
-      padding-left: 0;
-      padding-right: 0;
-      border-radius: 0;
-    }
-    .hero {
-      min-height: calc(100vh - 58px);
-      display: grid;
-      grid-template-rows: 1fr auto;
-      position: relative;
-      overflow: hidden;
-      background: var(--dark);
-      color: #f4f4f4;
-    }
-    .hero-visual {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 70% 55% at 78% 42%, rgba(15,118,110,0.42), transparent 60%),
-        radial-gradient(ellipse 45% 40% at 18% 70%, rgba(153,246,228,0.16), transparent 55%),
-        linear-gradient(160deg, #0b0b0b 0%, #10201e 55%, #0b0b0b 100%);
-      animation: drift 14s ease-in-out infinite alternate;
-    }
-    .hero-visual::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
-      background-size: 72px 72px;
-      mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 20%, transparent 75%);
-      animation: gridShift 18s linear infinite;
-    }
-    @keyframes drift {
-      from { transform: scale(1) translate3d(0,0,0); }
-      to { transform: scale(1.04) translate3d(-1.5%, 1%, 0); }
-    }
-    @keyframes gridShift {
-      from { background-position: 0 0, 0 0; }
-      to { background-position: 72px 36px, 36px 72px; }
-    }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .hero-copy {
-      position: relative;
-      z-index: 1;
-      max-width: 760px;
-      padding: clamp(3rem, 10vh, 7rem) 1.5rem 2rem;
-      animation: rise 700ms ease both;
-    }
-    .eyebrow {
-      font-size: 0.8rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--mint);
-      margin: 0 0 1rem;
-      font-weight: 600;
-    }
-    .hero h1 {
-      margin: 0;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400;
-      font-size: clamp(2.6rem, 7vw, 4.6rem);
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      max-width: 11ch;
-    }
-    .hero h1 em {
-      font-style: italic;
-      color: #99f6e4;
-    }
-    .hero-lead {
-      margin: 1.1rem 0 0;
-      max-width: 34rem;
-      color: #c6c6c6;
-      font-size: 1.08rem;
-    }
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.1rem;
-      margin-top: 1.8rem;
-    }
-    .cta-row .btn-ghost { color: #fff; border-color: #fff; }
-    .hero-foot {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-      padding: 1rem 1.5rem 1.4rem;
-      border-top: 1px solid rgba(255,255,255,0.12);
-      background: rgba(0,0,0,0.25);
-      font-size: 0.88rem;
-      color: #a8a8a8;
-    }
-    .hero-foot strong { color: #fff; font-weight: 600; }
-    section {
-      padding: clamp(3rem, 7vw, 5rem) 1.5rem;
-    }
-    .section-inner { max-width: 1120px; margin: 0 auto; }
-    .section-kicker {
-      font-size: 0.78rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 600;
-      margin: 0 0 0.6rem;
-    }
-    h2 {
-      margin: 0;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
-      letter-spacing: -0.02em;
-      max-width: 16ch;
-      line-height: 1.15;
-    }
-    .section-lead {
-      margin: 0.85rem 0 0;
-      max-width: 40rem;
-      color: var(--muted);
-      font-size: 1.05rem;
-    }
-    .essentials {
-      background: var(--wash);
-    }
-    .flow {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0;
-      margin-top: 2.4rem;
-      border-top: 1px solid var(--line);
-    }
-    .flow article {
-      padding: 1.5rem 1.25rem 1.5rem 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .flow article + article {
-      padding-left: 1.25rem;
-      border-left: 1px solid var(--line);
-    }
-    .flow .step {
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
-      margin: 0 0 0.55rem;
-    }
-    .flow h3 {
-      margin: 0 0 0.45rem;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
-    }
-    .flow p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .impact {
-      background: var(--paper);
-    }
-    .impact-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 2rem;
-      margin-top: 2rem;
-      align-items: end;
-    }
-    .stat-block {
-      padding: 1.5rem 0;
-      border-top: 1px solid var(--line);
-    }
-    .stat {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(2.4rem, 5vw, 3.4rem);
-      letter-spacing: -0.03em;
-      margin: 0;
-    }
-    .stat-label {
-      margin: 0.35rem 0 0;
-      color: var(--muted);
-      max-width: 28rem;
-    }
-    .panel-dark {
-      background: var(--dark-2);
-      color: #f4f4f4;
-      padding: 1.6rem;
-      min-height: 100%;
-    }
-    .panel-dark h3 {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400;
-      font-size: 1.6rem;
-      margin: 0 0 0.6rem;
-    }
-    .panel-dark p { color: #c6c6c6; margin: 0 0 1.2rem; }
-    .panel-dark .btn-primary { background: #fff; color: var(--ink); }
-    .panel-dark .btn-primary:hover { background: var(--mint); }
-    .manual {
-      background: var(--wash);
-    }
-    .manual-list {
-      margin: 1.8rem 0 0;
-      padding: 0;
-      list-style: none;
-      border-top: 1px solid var(--line);
-    }
-    .manual-list li {
-      display: grid;
-      grid-template-columns: 7rem 1fr auto;
-      gap: 1rem;
-      align-items: baseline;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .manual-list code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86rem;
-      color: var(--accent-ink);
-    }
-    .manual-list span { color: var(--muted); font-size: 0.95rem; }
-    .manual-list a {
-      color: var(--ink);
-      font-weight: 600;
-      text-decoration: none;
-      border-bottom: 1px solid var(--ink);
-      font-size: 0.9rem;
-    }
-    footer {
-      padding: 1.4rem 1.5rem 2rem;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.8rem;
-      color: var(--muted);
-      font-size: 0.88rem;
-      background: var(--paper);
-    }
-    @media (max-width: 860px) {
-      .flow { grid-template-columns: 1fr; }
-      .flow article + article {
-        padding-left: 0;
-        border-left: 0;
-      }
-      .impact-grid { grid-template-columns: 1fr; }
-      .manual-list li { grid-template-columns: 1fr; gap: 0.25rem; }
-      .nav-links .hide-sm { display: none; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/theme.css" />
 </head>
 <body>
-  <header class="nav">
-    <a class="brand" href="/">QClonAudit <span>BorelSigmaInc</span></a>
-    <nav class="nav-links">
-      <a class="hide-sm" href="#essentials">Product</a>
-      <a class="hide-sm" href="/demo">Demo</a>
-      <a class="hide-sm" href="/doc">Manual</a>
-      <a class="btn btn-primary" href="/demo">Live demo</a>
-    </nav>
+  <nav class="q-nav">
+    <div class="q-nav-inner">
+      <a class="q-brand" href="/">QClonAudit</a>
+      <ul class="q-links">
+        <li><a class="active" href="/">Program</a></li>
+        <li><a href="/demo">Evaluation</a></li>
+        <li><a href="/doc">Manual</a></li>
+        <li><a href="/openapi">OpenAPI</a></li>
+        <li><a href="/docs">Try API</a></li>
+        <li><a href="/api">Route map</a></li>
+      </ul>
+      <div class="q-mark" aria-hidden="true">Q</div>
+    </div>
+  </nav>
+
+  <header class="q-hero">
+    <div class="q-hero-inner">
+      <h1>Quantum Protocol Evaluation Platform</h1>
+      <p>
+        Formal evaluation of the no-cloning obstruction, intercept-resend disturbance,
+        approximate cloning fidelity, and Bernstein–Vazirani recovery on a public Aer-backed API.
+      </p>
+      <div class="q-actions">
+        <a class="q-btn" href="/demo">Open evaluation</a>
+        <a class="q-btn sec" href="/doc">Read manual</a>
+        <a class="q-btn sec" href="/openapi">OpenAPI reference</a>
+        <a class="q-btn sec" href="/noclone/report/scientific.md?seed=11">Download scientific report</a>
+      </div>
+      <div class="q-status">
+        <span>Marking: RESEARCH EVALUATION ARTIFACT</span>
+        <span>Host: 46.224.200.113:8443</span>
+        <span>Backend: Qiskit Aer</span>
+      </div>
+    </div>
   </header>
 
-  <section class="hero" aria-label="QClonAudit hero">
-    <div class="hero-visual" aria-hidden="true"></div>
-    <div class="hero-copy">
-      <p class="eyebrow">BorelSigmaInc · Quantum protocol evaluation</p>
-      <h1>QClonAudit<em> evaluates no-cloning constraints.</em></h1>
-      <p class="hero-lead">
-        Research evaluation of exact-copy prohibition, intercept-resend disturbance,
-        and Qiskit-backed protocol checks on dedicated Hetzner compute.
+  <section class="q-section bordered">
+    <div class="q-wrap">
+      <h2 class="q-h2">Program statement</h2>
+      <p class="q-lead">
+        Exact independent replication of an unknown non-orthogonal quantum state is excluded by linearity
+        of quantum mechanics. QClonAudit exposes that fact as callable evaluations with measurable
+        channel disturbance and information-theoretic proxies.
       </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="/demo">Open live demo</a>
-        <a class="btn btn-ghost" href="/doc">Read the instruction manual</a>
-      </div>
-    </div>
-    <div class="hero-foot">
-      <div><strong>Public cloud</strong> · 46.224.200.113:8443</div>
-      <div><strong>Host</strong> · 30 GB RAM · 16 vCPU</div>
-      <div><strong>Live now</strong> · No-Cloning · BV · RAM workloads</div>
-    </div>
-  </section>
-
-  <section class="essentials" id="essentials">
-    <div class="section-inner">
-      <p class="section-kicker">The essentials</p>
-      <h2>From theorem to runnable audit</h2>
-      <p class="section-lead">
-        Three clear steps. Same idea as a modern enterprise product page: headline, short support,
-        then a scannable path to value — original content for QClonAudit.
-      </p>
-      <div class="flow">
-        <article>
-          <p class="step">Step 01</p>
-          <h3>Send a quantum session</h3>
-          <p>Prepare BB84-style states for an undisturbed original transmission via <code>POST /noclone/send</code>.</p>
-        </article>
-        <article>
-          <p class="step">Step 02</p>
-          <h3>Attempt an illegal clone</h3>
-          <p>Request an exact independent copy. The service blocks it and records channel disturbance.</p>
-        </article>
-        <article>
-          <p class="step">Step 03</p>
-          <h3>Read the alarm &amp; report</h3>
-          <p>Inspect QBER, raise alarms, and get layman + technical narrative with classic citations.</p>
-        </article>
+      <div class="q-eq">
+        <span class="tag">No-cloning (schematic)</span>
+        ∄ unitary U such that ∀|ψ⟩: U(|ψ⟩ ⊗ |0⟩) = |ψ⟩ ⊗ |ψ⟩<br />
+        For BB84 intercept-resend with random bases, E[QBER] = 1/4 on sifted bits.<br />
+        Universal 1→2 cloner: mean copy fidelity F ≤ 5/6.
       </div>
     </div>
   </section>
 
-  <section class="impact" id="impact">
-    <div class="section-inner">
-      <p class="section-kicker">On this host</p>
-      <h2>Built to run in the cloud, not on your laptop</h2>
-      <div class="impact-grid">
-        <div>
-          <div class="stat-block">
-            <p class="stat">30 GB</p>
-            <p class="stat-label">Hetzner RAM fabric with dedicated QClonAudit caps (API 6 GB · Redis 4 GB) so co-tenant services stay safe.</p>
-          </div>
-          <div class="stat-block">
-            <p class="stat">16 vCPU</p>
-            <p class="stat-label">AMD EPYC cores for Aer simulation, NumPy RAM jobs, and dual Uvicorn workers.</p>
-          </div>
-          <div class="stat-block">
-            <p class="stat">1 query</p>
-            <p class="stat-label">Bernstein–Vazirani recovers a hidden bitstring in a single oracle query on Aer.</p>
-          </div>
+  <section class="q-section bordered">
+    <div class="q-wrap">
+      <h2 class="q-h2">Geometric figures</h2>
+      <p class="q-lead">Line drawings used in the evaluation narrative. No decorative ornaments.</p>
+      <div class="q-grid-2">
+        <div class="fig-frame">
+          <canvas data-fig="bloch" width="640" height="260"></canvas>
         </div>
-        <aside class="panel-dark">
-          <h3>Ready when you are</h3>
-          <p>Open Swagger, run send → clone → report, or jump into the written manual for copy-paste commands.</p>
-          <a class="btn btn-primary" href="/api">View live route map</a>
-        </aside>
+        <div class="fig-frame">
+          <canvas data-fig="cloningMap" width="640" height="260"></canvas>
+        </div>
+        <div class="fig-frame">
+          <canvas data-fig="fidelityBound" width="640" height="260"></canvas>
+        </div>
+        <div class="fig-frame">
+          <canvas data-fig="bb84Bases" width="640" height="260"></canvas>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="manual" id="manual">
-    <div class="section-inner">
-      <p class="section-kicker">Start here</p>
-      <h2>Instruction paths</h2>
-      <p class="section-lead">Clean entry points — manual for humans, Swagger for trying calls, JSON map for integrators.</p>
-      <ul class="manual-list">
-        <li>
-          <code>/doc</code>
-          <span>Full instruction manual: purpose, workflows, dependencies</span>
-          <a href="/doc">Open</a>
-        </li>
-        <li>
-          <code>/docs</code>
-          <span>Interactive API tester</span>
-          <a href="/docs">Open</a>
-        </li>
-        <li>
-          <code>/api</code>
-          <span>Short JSON map of every live route</span>
-          <a href="/api">Open</a>
-        </li>
-        <li>
-          <code>/health</code>
-          <span>Liveness check for the public service</span>
-          <a href="/health">Open</a>
-        </li>
-      </ul>
+  <section class="q-section bordered">
+    <div class="q-wrap">
+      <h2 class="q-h2">Evaluation modules</h2>
+      <p class="q-lead">Six callable modules on the live host. Each returns structured JSON suitable for audit notes.</p>
+      <div class="q-grid-3">
+        <article class="q-card">
+          <div class="q-card-hd">
+            <h3>Intercept-resend <span>BB84</span></h3>
+            <p>Monte Carlo QBER versus abort threshold 0.11 under intercept-resend.</p>
+          </div>
+          <div class="q-card-bd">
+            <div class="row"><span class="muted">Expectation</span><span class="mono">E[QBER] ≈ 0.25</span></div>
+            <div class="row"><span class="muted">Endpoint</span><span class="mono">/noclone/scenarios/run</span></div>
+          </div>
+        </article>
+        <article class="q-card">
+          <div class="q-card-hd">
+            <h3>Approximate cloner <span>BH</span></h3>
+            <p>Bužek–Hillery 1→2 fidelity against the analytic ceiling 5/6.</p>
+          </div>
+          <div class="q-card-bd">
+            <div class="row"><span class="muted">Ceiling</span><span class="mono">F ≤ 5/6</span></div>
+            <div class="row"><span class="muted">Endpoint</span><span class="mono">/noclone/proof/bh-cloner</span></div>
+          </div>
+        </article>
+        <article class="q-card">
+          <div class="q-card-hd">
+            <h3>Bernstein–Vazirani <span>BV</span></h3>
+            <p>Hidden string recovery with a single oracle query class on Aer.</p>
+          </div>
+          <div class="q-card-bd">
+            <div class="row"><span class="muted">Queries</span><span class="mono">1</span></div>
+            <div class="row"><span class="muted">Endpoint</span><span class="mono">POST /quantum/bv</span></div>
+          </div>
+        </article>
+        <article class="q-card">
+          <div class="q-card-hd">
+            <h3>Helstrom bound <span>Min-error</span></h3>
+            <p>Optimal discrimination of non-orthogonal BB84 alphabet states.</p>
+          </div>
+          <div class="q-card-bd">
+            <div class="row"><span class="muted">Object</span><span class="mono">P_success*</span></div>
+            <div class="row"><span class="muted">Endpoint</span><span class="mono">/noclone/proof/helstrom</span></div>
+          </div>
+        </article>
+        <article class="q-card">
+          <div class="q-card-hd">
+            <h3>CHSH test <span>Bell</span></h3>
+            <p>Correlator S on Aer; |S| &gt; 2 excludes local-hidden-variable models.</p>
+          </div>
+          <div class="q-card-bd">
+            <div class="row"><span class="muted">Quantum bound</span><span class="mono">|S| ≤ 2√2</span></div>
+            <div class="row"><span class="muted">Endpoint</span><span class="mono">/noclone/proof/chsh</span></div>
+          </div>
+        </article>
+        <article class="q-card">
+          <div class="q-card-hd">
+            <h3>Finite-key proxy <span>QKD</span></h3>
+            <p>Hoeffding phase-error upper bound and Devetak–Winter rate proxy.</p>
+          </div>
+          <div class="q-card-bd">
+            <div class="row"><span class="muted">Input</span><span class="mono">n, QBER</span></div>
+            <div class="row"><span class="muted">Endpoint</span><span class="mono">/noclone/analysis/finite-key</span></div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <footer>
-    <div>© BorelSigmaInc · QClonAudit</div>
-    <div>UI inspired by modern enterprise clarity — original brand, copy, and visuals</div>
+  <section class="q-section bordered">
+    <div class="q-wrap">
+      <h2 class="q-h2">Minimal reproducible program</h2>
+      <p class="q-lead">Copy-paste sequence for an independent reviewer.</p>
+      <pre class="q-pre">BASE=http://46.224.200.113:8443
+
+# 1) Catalog
+curl -s $BASE/noclone/scenarios | jq '.scenarios[] | {id,name,difficulty}'
+
+# 2) Intercept-resend Monte Carlo
+curl -s -X POST $BASE/noclone/scenarios/run \
+  -H 'Content-Type: application/json' \
+  -d '{"scenario_id":"collective_mc","seed":11}' | jq '{marking, scenario, result}'
+
+# 3) Approximate cloner fidelity
+curl -s $BASE/noclone/proof/bh-cloner | jq '{mean_copy_fidelity, analytic_ceiling, evaluation_note}'
+
+# 4) Bernstein–Vazirani
+curl -s -X POST $BASE/quantum/bv \
+  -H 'Content-Type: application/json' \
+  -d '{"secret":"1011","shots":2048,"noise_level":0}' | jq '{measured, success_probability}'
+
+# 5) Session audit trail
+SID=$(curl -s -X POST $BASE/noclone/send -H 'Content-Type: application/json' -d '{"n":64,"seed":7}' | jq -r .session_id)
+curl -s -X POST $BASE/noclone/attack/advanced -H 'Content-Type: application/json' \
+  -d "{\"session_id\":\"$SID\",\"strategy\":\"random\"}" | jq '{qber, alarm, reason}'
+curl -s $BASE/noclone/report/$SID | jq '{classification_marking, executive_summary}'</pre>
+    </div>
+  </section>
+
+  <section class="q-section">
+    <div class="q-wrap">
+      <h2 class="q-h2">Submission surfaces</h2>
+      <table class="q-table">
+        <thead><tr><th>Path</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Program overview and figures (this page)</td></tr>
+          <tr><td><code>/demo</code></td><td>Interactive evaluation console</td></tr>
+          <tr><td><code>/doc</code></td><td>Instruction manual with proofs and workflows</td></tr>
+          <tr><td><code>/openapi</code></td><td>Human OpenAPI reference aligned to this shell</td></tr>
+          <tr><td><code>/docs</code></td><td>Interactive OpenAPI tester (Swagger UI)</td></tr>
+          <tr><td><code>/api</code></td><td>Machine-readable route map</td></tr>
+          <tr><td><code>/openapi.json</code></td><td>Raw OpenAPI schema</td></tr>
+        </tbody>
+      </table>
+      <div class="q-actions">
+        <a class="q-btn" href="/demo">Evaluation console</a>
+        <a class="q-btn sec" href="https://github.com/BorelSigmaInc/qclon-audit">Source repository</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="q-footer">
+    <div>QClonAudit — protocol evaluation under the no-cloning theorem</div>
+    <div class="sub">BorelSigma Inc. · Citations: Wootters &amp; Zurek (1982), Dieks (1982), Bennett &amp; Brassard (1984), Bužek &amp; Hillery (1996)</div>
   </footer>
+  <script src="/static/figures.js"></script>
 </body>
 </html>

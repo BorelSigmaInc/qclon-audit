@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
 from app.core import session_store
@@ -27,6 +28,7 @@ from app.core.qprotocols import (
     finite_key_bb84_estimate,
     helstrom_discrimination,
 )
+from app.core.scientific_report import build_scientific_dossier, dossier_to_markdown
 from app.core.security import evaluation_report, monitor_session
 
 router = APIRouter(prefix="/noclone", tags=["noclone"])
@@ -184,6 +186,46 @@ def monitor(session_id: str) -> dict:
     report["history"] = session.history[-8:]
     report["information_proxy"] = adversary_information_proxy(session.qber)
     return report
+
+
+@router.get("/report/scientific", summary="Aggregated scientific evaluation dossier (JSON)")
+def scientific_report_json(seed: int = Query(default=11, ge=0, le=10_000_000)) -> dict:
+    """Run the core measurement battery and return precise numeric facts as JSON."""
+    return build_scientific_dossier(seed=seed)
+
+
+@router.get(
+    "/report/scientific.md",
+    summary="Downloadable scientific report (Markdown)",
+    response_class=PlainTextResponse,
+)
+def scientific_report_markdown(seed: int = Query(default=11, ge=0, le=10_000_000)) -> Response:
+    """Download a Markdown scientific report with precise measurements."""
+    dossier = build_scientific_dossier(seed=seed)
+    body = dossier_to_markdown(dossier)
+    filename = f"QClonAudit_scientific_report_seed{seed}.md"
+    return Response(
+        content=body,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get(
+    "/report/scientific.txt",
+    summary="Downloadable scientific report (plain text)",
+    response_class=PlainTextResponse,
+)
+def scientific_report_text(seed: int = Query(default=11, ge=0, le=10_000_000)) -> Response:
+    """Download a plain-text scientific report with precise measurements."""
+    dossier = build_scientific_dossier(seed=seed)
+    body = dossier_to_markdown(dossier)
+    filename = f"QClonAudit_scientific_report_seed{seed}.txt"
+    return Response(
+        content=body,
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/report/{session_id}")

@@ -12,13 +12,14 @@ app = FastAPI(
     version=settings.app_version,
     description=(
         f"{PURPOSE}\n\n"
-        "Instruction manual: `/doc` · Try endpoints: `/docs` · Route map: `/api`"
+        "Program: `/` · Evaluation: `/demo` · Manual: `/doc` · OpenAPI page: `/openapi` · "
+        "Swagger: `/docs` · Scientific report: `/noclone/report/scientific.md`"
     ),
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_tags=[
-        {"name": "documentation", "description": "Human instruction manual"},
-        {"name": "noclone", "description": "No-Cloning Theorem audit (main product)"},
+        {"name": "documentation", "description": "Program pages and instruction manual"},
+        {"name": "noclone", "description": "No-cloning evaluation and scientific reports"},
         {"name": "quantum", "description": "Bernstein–Vazirani and QPU demos"},
         {"name": "ram", "description": "Server-side RAM/CPU workloads"},
         {"name": "infra", "description": "Host, Redis, process status"},
@@ -41,6 +42,7 @@ app.include_router(quantum.router)
 app.include_router(ram.router)
 app.include_router(infra.router)
 app.include_router(gpu_ml.router)
+docs_page.mount_static(app)
 
 
 @app.get("/health", tags=["infra"])
@@ -49,10 +51,14 @@ def health() -> dict:
         "status": "ok",
         "service": "QClonAudit",
         "version": settings.app_version,
+        "program": "/",
         "demo": "/demo",
         "manual": "/doc",
+        "openapi_page": "/openapi",
         "try_api": "/docs",
         "api_map": "/api",
+        "scientific_report_json": "/noclone/report/scientific",
+        "scientific_report_md": "/noclone/report/scientific.md",
     }
 
 
@@ -63,9 +69,12 @@ def api_map() -> dict:
         "purpose": PURPOSE,
         "base": "http://46.224.200.113:8443",
         "start_here": {
+            "program": "/",
             "demo": "/demo",
             "manual": "/doc",
+            "openapi_page": "/openapi",
             "swagger": "/docs",
+            "scientific_report": "/noclone/report/scientific.md",
             "no_cloning": "POST /noclone/send → POST /noclone/attack/clone → GET /noclone/report/{id}",
             "bernstein_vazirani": "POST /quantum/bv",
         },

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QClonAudit — OpenAPI Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/theme.css" />
+  <style>
+    .op {
+      border: 1px solid #e9ecef;
+      margin-bottom: 1rem;
+      background: #fff;
+    }
+    .op-hd {
+      display: flex; flex-wrap: wrap; gap: 1rem; align-items: baseline;
+      padding: 1.2rem 1.6rem;
+      border-bottom: 1px solid #f8f9fa;
+    }
+    .method {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      min-width: 4.5rem;
+    }
+    .method.GET { color: #0f766e; }
+    .method.POST { color: #1d4ed8; }
+    .path {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 1.15rem;
+    }
+    .op-bd { padding: 1.2rem 1.6rem 1.6rem; }
+    .op-bd p { margin: 0 0 0.8rem; color: #6c757d; font-size: 1.15rem; }
+    .tagpill {
+      font-size: 1rem;
+      color: #6c757d;
+      border: 1px solid #e9ecef;
+      padding: 0.15rem 0.5rem;
+      margin-left: auto;
+    }
+    #filter {
+      width: 100%;
+      max-width: 42rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid #dee2e6;
+      font: inherit;
+      margin-bottom: 1.5rem;
+    }
+    #filter:focus { outline: none; border-color: #0066ff; }
+  </style>
+</head>
+<body>
+  <nav class="q-nav">
+    <div class="q-nav-inner">
+      <a class="q-brand" href="/">QClonAudit</a>
+      <ul class="q-links">
+        <li><a href="/">Program</a></li>
+        <li><a href="/demo">Evaluation</a></li>
+        <li><a href="/doc">Manual</a></li>
+        <li><a class="active" href="/openapi">OpenAPI</a></li>
+        <li><a href="/docs">Try API</a></li>
+        <li><a href="/api">Route map</a></li>
+      </ul>
+      <div class="q-mark" aria-hidden="true">Q</div>
+    </div>
+  </nav>
+
+  <header class="q-hero">
+    <div class="q-hero-inner">
+      <h1>OpenAPI Reference</h1>
+      <p>
+        Human-readable contract for every live route, generated from the server schema
+        at <code>/openapi.json</code>. Interactive execution remains at <code>/docs</code>.
+      </p>
+      <div class="q-actions">
+        <a class="q-btn" href="/docs">Open interactive tester</a>
+        <a class="q-btn sec" href="/openapi.json">Raw schema JSON</a>
+        <a class="q-btn sec" href="/api">Compact route map</a>
+      </div>
+      <div class="q-status">
+        <span id="metaTitle">Loading schema…</span>
+        <span id="metaVersion"></span>
+        <span id="metaCount"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="q-section bordered">
+    <div class="q-wrap">
+      <h2 class="q-h2">Request geometry</h2>
+      <p class="q-lead">Canonical evaluation flows as directed paths on the API graph.</p>
+      <div class="q-grid-2">
+        <div class="fig-frame"><canvas data-fig="interceptResend" width="640" height="220"></canvas></div>
+        <div class="fig-frame"><canvas data-fig="bvCircuit" width="640" height="220"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q-section bordered">
+    <div class="q-wrap">
+      <h2 class="q-h2">Core contracts</h2>
+      <p class="q-lead">Primary bodies a reviewer will issue first.</p>
+      <div class="q-grid-2">
+        <div>
+          <div class="q-eq">
+            <span class="tag">POST /noclone/send</span>
+            { "n": 64, "seed": 7 }
+          </div>
+          <pre class="q-pre" style="margin-top:1rem">→ session_id, status, signal_slots</pre>
+        </div>
+        <div>
+          <div class="q-eq">
+            <span class="tag">POST /noclone/scenarios/run</span>
+            { "scenario_id": "collective_mc", "seed": 11 }
+          </div>
+          <pre class="q-pre" style="margin-top:1rem">→ marking, scenario, result</pre>
+        </div>
+        <div>
+          <div class="q-eq">
+            <span class="tag">POST /quantum/bv</span>
+            { "secret": "1011", "shots": 2048, "noise_level": 0.0 }
+          </div>
+          <pre class="q-pre" style="margin-top:1rem">→ measured, success_probability</pre>
+        </div>
+        <div>
+          <div class="q-eq">
+            <span class="tag">POST /noclone/analysis/finite-key</span>
+            { "n_sifted": 256, "qber": 0.25, "failure_probability": 1e-10 }
+          </div>
+          <pre class="q-pre" style="margin-top:1rem">→ secret_key_rate_lower_proxy, phase_error_upper_bound</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q-section">
+    <div class="q-wrap">
+      <h2 class="q-h2">Live operations</h2>
+      <p class="q-lead">Filtered list from the live OpenAPI document. Paths under documentation, noclone, quantum, infra, ram, gpu.</p>
+      <input id="filter" type="search" placeholder="Filter by path, method, or summary…" />
+      <div id="ops"></div>
+      <p id="err" class="q-note" hidden></p>
+      <div class="q-actions" style="margin-top:2rem">
+        <a class="q-btn" href="/docs">Try selected routes in Swagger</a>
+        <a class="q-btn sec" href="/doc">Return to manual</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="q-footer">
+    <div>QClonAudit OpenAPI reference</div>
+    <div class="sub">BorelSigma Inc. · schema source /openapi.json</div>
+  </footer>
+
+  <script src="/static/figures.js"></script>
+  <script>
+    const opsEl = document.getElementById("ops");
+    const filter = document.getElementById("filter");
+    let rows = [];
+
+    function render(q = "") {
+      const s = q.trim().toLowerCase();
+      const list = rows.filter((r) => !s || `${r.method} ${r.path} ${r.summary} ${r.tag}`.toLowerCase().includes(s));
+      opsEl.innerHTML = list.map((r) => `
+        <article class="op" data-row>
+          <div class="op-hd">
+            <span class="method ${r.method}">${r.method}</span>
+            <span class="path">${r.path}</span>
+            <span class="tagpill">${r.tag || "api"}</span>
+          </div>
+          <div class="op-bd">
+            <p>${r.summary || "No summary in schema."}</p>
+            <div class="row"><span class="muted">operationId</span><span class="mono">${r.opId || "—"}</span></div>
+          </div>
+        </article>`).join("") || `<p class="q-note">No operations match the filter.</p>`;
+    }
+
+    async function load() {
+      try {
+        const spec = await fetch("/openapi.json").then((r) => r.json());
+        document.getElementById("metaTitle").textContent = spec.info?.title || "QClonAudit";
+        document.getElementById("metaVersion").textContent = "v" + (spec.info?.version || "");
+        const paths = spec.paths || {};
+        rows = [];
+        Object.keys(paths).sort().forEach((path) => {
+          Object.keys(paths[path]).forEach((method) => {
+            const op = paths[path][method];
+            if (!op || typeof op !== "object") return;
+            rows.push({
+              method: method.toUpperCase(),
+              path,
+              summary: op.summary || op.description || "",
+              tag: (op.tags && op.tags[0]) || "",
+              opId: op.operationId || "",
+            });
+          });
+        });
+        document.getElementById("metaCount").textContent = rows.length + " operations";
+        render();
+      } catch (e) {
+        document.getElementById("err").hidden = false;
+        document.getElementById("err").textContent = "Failed to load /openapi.json: " + e.message;
+      }
+    }
+
+    filter.addEventListener("input", () => render(filter.value));
+    load();
+  </script>
+</body>
+</html>

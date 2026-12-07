@@ -3,20 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>QClonAudit — Quantum Protocol Evaluation Platform</title>
+  <title>QClonAudit — Evaluation Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/theme.css" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"] },
-        },
-      },
-    };
-  </script>
   <style>
     html { font-size: 62.5%; }
     body {
@@ -27,6 +19,7 @@
       background: #fff;
     }
     select { background-image: none; }
+    .busy { opacity: 0.55; pointer-events: none; }
     @keyframes floatCode {
       0% { transform: translateY(0) translateX(0); opacity: 0.3; }
       25% { transform: translateY(-10px) translateX(5px); opacity: 0.7; }
@@ -41,46 +34,37 @@
       75% { transform: translateY(-15px) translateX(12px) scale(1.1); opacity: 0.6; }
       100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.3; }
     }
-    .busy { opacity: 0.55; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div id="app" class="min-h-screen datat-container transition-all duration-300 bg-white text-black">
-    <nav class="fixed top-0 left-0 right-0 backdrop-blur-[10px] border-b z-[1000] py-[1.2rem] transition-all duration-300 bg-white/98 border-[#e9ecef]">
+  <div id="app" class="min-h-screen bg-white text-black">
+    <nav class="fixed top-0 left-0 right-0 backdrop-blur-[10px] border-b z-[1000] py-[1.2rem] bg-white/98 border-[#e9ecef]">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between">
         <div class="flex items-center gap-4 sm:gap-16">
-          <a class="text-[1.4rem] font-normal tracking-[0.05em] no-underline transition-all duration-300 text-black hover:text-blue-600" href="/">QClonAudit</a>
+          <a class="text-[1.4rem] font-normal tracking-[0.05em] no-underline text-black hover:text-blue-600" href="/">QClonAudit</a>
           <ul class="hidden md:flex list-none gap-6 lg:gap-12 m-0 p-0">
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#000000]" href="#protocols">Protocols</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#000000]" href="#protocols">No-Cloning</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#000000]" href="#protocols">BV Oracle</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#000000]" href="#results">Evaluation</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#000000]" href="/doc">Manual</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#000000]" href="#api">API</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 transition-opacity text-[#0066ff]" href="/docs">OpenAPI</a></li>
+            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/">Program</a></li>
+            <li><a class="text-[1.1rem] no-underline text-[#0066ff]" href="/demo">Evaluation</a></li>
+            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/doc">Manual</a></li>
+            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/openapi">OpenAPI</a></li>
+            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/docs">Try API</a></li>
+            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="#report-panel">Report</a></li>
           </ul>
         </div>
-        <div class="flex items-center gap-4">
-          <button id="btnTheme" type="button" class="flex items-center justify-center w-10 h-10 transition-all duration-300 p-1 bg-gray-100 hover:bg-gray-200 text-black" aria-label="Brand mark">
-            <span class="text-xl font-bold">Q</span>
-          </button>
-          <button id="btnMenu" type="button" class="md:hidden transition-all duration-300 p-2 text-black hover:bg-black hover:text-white" aria-label="Menu">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-          </button>
-        </div>
+        <div class="flex items-center justify-center w-10 h-10 bg-gray-100 text-black"><span class="text-xl font-bold">Q</span></div>
       </div>
     </nav>
 
-    <header class="mt-16 sm:mt-20 py-8 sm:py-16 px-4 sm:px-8 border-b transition-all duration-300 bg-gradient-to-b from-[#f8f9fa] to-white border-[#e9ecef]">
+    <header class="mt-16 sm:mt-20 py-8 sm:py-16 px-4 sm:px-8 border-b bg-gradient-to-b from-[#f8f9fa] to-white border-[#e9ecef]">
       <div class="max-w-[1200px] mx-auto">
         <h1 class="text-2xl sm:text-3xl lg:text-[3.2rem] font-extralight mb-4 tracking-[-0.02em] text-black">Quantum Protocol Evaluation Platform</h1>
-        <p class="text-base sm:text-lg lg:text-[1.3rem] max-w-[700px] mb-6 transition-all duration-300 text-[#6c757d]">
-          Research-grade no-cloning audit, Bernstein–Vazirani verification, and information-theoretic security proxies on Aer.
+        <p class="text-base sm:text-lg lg:text-[1.3rem] max-w-[700px] mb-6 text-[#6c757d]">
+          Callable no-cloning, approximate cloning, Helstrom, CHSH, finite-key, and Bernstein–Vazirani evaluations with downloadable scientific reports.
         </p>
         <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center mt-6">
           <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <label class="text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-300 text-[#6c757d]" for="protocolType">Protocol Type:</label>
-            <select id="protocolType" class="px-4 py-2 border focus:outline-none min-w-[200px] transition-all duration-300 border-[#dee2e6] bg-white text-[#000000] focus:border-[#0066ff]">
+            <label class="text-sm sm:text-base font-medium whitespace-nowrap text-[#6c757d]" for="protocolType">Protocol Type:</label>
+            <select id="protocolType" class="px-4 py-2 border focus:outline-none min-w-[200px] border-[#dee2e6] bg-white text-[#000000] focus:border-[#0066ff]">
               <option value="">Select Protocol Type</option>
               <option value="bb84">BB84 Channel Audit</option>
               <option value="bv">Bernstein–Vazirani</option>
@@ -89,23 +73,18 @@
             </select>
           </div>
           <div class="flex-1 max-w-md w-full">
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-5 w-5 transition-all duration-300 text-[#6c757d]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-              </div>
-              <input id="search" type="search" placeholder="Search protocols…" class="w-full pl-10 pr-4 py-2 border focus:outline-none transition-all duration-300 border-[#dee2e6] bg-white text-[#000000] focus:border-[#0066ff]" />
-            </div>
+            <input id="search" type="search" placeholder="Search protocols…" class="w-full px-4 py-2 border focus:outline-none border-[#dee2e6] bg-white text-[#000000] focus:border-[#0066ff]" />
           </div>
         </div>
       </div>
     </header>
 
-    <section id="config" class="py-8 sm:py-12 border-b sticky top-16 sm:top-20 z-[100] transition-all duration-300 bg-white border-[#e9ecef]">
+    <section class="py-8 sm:py-12 border-b sticky top-16 sm:top-20 z-[100] bg-white border-[#e9ecef]">
       <div class="max-w-[1200px] mx-auto px-4 sm:px-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
-          <div class="relative">
+          <div>
             <label class="text-[1.1rem] text-[#6c757d] mb-[0.6rem] block" for="domain">Protocol Domain</label>
-            <select id="domain" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white text-[#000000] appearance-none focus:outline-none focus:border-[#0066ff]">
+            <select id="domain" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white appearance-none focus:outline-none focus:border-[#0066ff]">
               <option value="">Select Domain</option>
               <option value="noclone">No-Cloning Audit</option>
               <option value="bv">Bernstein–Vazirani</option>
@@ -115,9 +94,9 @@
               <option value="finitekey">Finite-Key QKD</option>
             </select>
           </div>
-          <div class="relative">
+          <div>
             <label class="text-[1.1rem] text-[#6c757d] mb-[0.6rem] block" for="method">Analysis Method</label>
-            <select id="method" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white text-[#000000] appearance-none focus:outline-none focus:border-[#0066ff]">
+            <select id="method" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white appearance-none focus:outline-none focus:border-[#0066ff]">
               <option value="">Select Method</option>
               <option value="collective_mc">Monte Carlo IR</option>
               <option value="ir_baseline">Intercept-Resend</option>
@@ -128,29 +107,26 @@
               <option value="blocklength_sweep">Blocklength Sweep</option>
             </select>
           </div>
-          <div class="relative">
+          <div>
             <label class="text-[1.1rem] text-[#6c757d] mb-[0.6rem] block" for="backend">Quantum Backend</label>
-            <select id="backend" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white text-[#000000] appearance-none focus:outline-none focus:border-[#0066ff]">
+            <select id="backend" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white appearance-none focus:outline-none focus:border-[#0066ff]">
               <option value="aer" selected>Qiskit Aer</option>
               <option value="ibm_quantum">IBM Quantum</option>
-              <option value="google_cirq">Google Cirq</option>
-              <option value="rigetti">Rigetti Forest</option>
-              <option value="ionq">IonQ</option>
+              <option value="simulator">Quantum Simulator</option>
             </select>
           </div>
-          <div class="relative">
+          <div>
             <label class="text-[1.1rem] text-[#6c757d] mb-[0.6rem] block" for="basis">Basis Frame</label>
-            <select id="basis" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white text-[#000000] appearance-none focus:outline-none focus:border-[#0066ff]">
+            <select id="basis" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white appearance-none focus:outline-none focus:border-[#0066ff]">
               <option value="bb84" selected>BB84 (Z/X)</option>
               <option value="computational">Computational (Z)</option>
               <option value="hadamard">Hadamard (X)</option>
               <option value="bell">Bell Basis</option>
-              <option value="custom">Custom Projection</option>
             </select>
           </div>
-          <div class="relative">
+          <div>
             <label class="text-[1.1rem] text-[#6c757d] mb-[0.6rem] block" for="scale">Blocklength</label>
-            <select id="scale" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white text-[#000000] appearance-none focus:outline-none focus:border-[#0066ff]">
+            <select id="scale" class="w-full py-[0.8rem] px-[1.2rem] text-[1.2rem] font-light border border-[#dee2e6] bg-white appearance-none focus:outline-none focus:border-[#0066ff]">
               <option value="64">64 photons</option>
               <option value="128" selected>128 photons</option>
               <option value="256">256 photons</option>
@@ -158,16 +134,18 @@
             </select>
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-6 sm:mt-8 gap-4">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div class="flex flex-col sm:flex-row gap-2 sm:gap-8 text-sm sm:text-[1.2rem] text-[#6c757d]">
             <span>Photon Slots: <span id="statPhotons">128</span></span>
-            <span class="hidden sm:inline">Quantum Shots: <span id="statShots">2048</span></span>
-            <span class="hidden sm:inline">Abort Threshold: <span id="statAbort">0.11</span></span>
-            <span class="sm:hidden">Shots: 2048 · Abort: 0.11</span>
+            <span>Quantum Shots: <span id="statShots">2048</span></span>
+            <span>Abort Threshold: <span id="statAbort">0.11</span></span>
           </div>
           <div class="flex flex-wrap gap-3">
-            <button id="btnRun" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium transition-all duration-300 bg-black text-white hover:bg-[#0066ff]">Run Evaluation</button>
-            <button id="btnReset" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium transition-all duration-300 border border-[#dee2e6] bg-white text-black hover:bg-black hover:text-white">Reset</button>
+            <button id="btnRun" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium bg-black text-white hover:bg-[#0066ff]">Run Evaluation</button>
+            <button id="btnFullReport" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium border border-[#dee2e6] bg-white hover:bg-black hover:text-white">Generate Scientific Report</button>
+            <a id="btnDownloadMd" class="px-5 py-2.5 text-[1.2rem] font-medium border border-[#dee2e6] bg-white hover:bg-black hover:text-white no-underline text-black" href="/noclone/report/scientific.md?seed=11">Download .md</a>
+            <a id="btnDownloadTxt" class="px-5 py-2.5 text-[1.2rem] font-medium border border-[#dee2e6] bg-white hover:bg-black hover:text-white no-underline text-black" href="/noclone/report/scientific.txt?seed=11">Download .txt</a>
+            <button id="btnReset" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium border border-[#dee2e6] bg-white hover:bg-black hover:text-white">Reset</button>
           </div>
         </div>
         <p id="statusLine" class="mt-4 text-[1.1rem] text-[#6c757d]">Status: ready · RESEARCH EVALUATION ARTIFACT</p>
@@ -175,95 +153,81 @@
       </div>
     </section>
 
-    <section id="protocols" class="py-8 sm:py-16 transition-all duration-300 bg-white">
+    <section class="py-8 sm:py-12 border-b border-[#e9ecef] bg-white">
+      <div class="max-w-[1200px] mx-auto px-4 sm:px-8">
+        <h2 class="text-[1.8rem] font-normal mb-2">Geometric figures</h2>
+        <p class="text-[1.2rem] text-[#6c757d] mb-6">Line drawings for the evaluation narrative.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="bloch" width="640" height="240"></canvas></div>
+          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="cloningMap" width="640" height="240"></canvas></div>
+          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="fidelityBound" width="640" height="240"></canvas></div>
+          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="interceptResend" width="640" height="240"></canvas></div>
+          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="chshRegion" width="640" height="240"></canvas></div>
+          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="bvCircuit" width="640" height="240"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="protocols" class="py-8 sm:py-16 bg-white">
       <div class="max-w-[1200px] mx-auto px-4 sm:px-8">
         <div id="cardGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"></div>
 
-        <div id="results" class="mt-8 sm:mt-12 relative overflow-hidden">
-          <div class="absolute inset-0 bg-gray-900">
-            <div class="absolute inset-0 opacity-10">
-              <div class="absolute top-0 left-0 w-full h-full overflow-hidden" id="floatCodeLayer"></div>
+        <div id="report-panel" class="mt-8 sm:mt-12 border border-[#e9ecef]">
+          <div class="p-4 sm:p-6 border-b border-[#f8f9fa] flex flex-wrap justify-between gap-3 items-center">
+            <h3 class="text-[1.6rem] font-normal m-0">Scientific report register</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCopyJson" type="button" class="px-4 py-2 text-[1.1rem] border border-[#dee2e6] bg-white hover:bg-black hover:text-white">Copy JSON</button>
+              <a class="px-4 py-2 text-[1.1rem] border border-[#dee2e6] bg-white hover:bg-black hover:text-white no-underline text-black" href="/noclone/report/scientific.md?seed=11">Download Markdown</a>
             </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2">
+            <div class="p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[#e9ecef]">
+              <div class="text-[1rem] text-[#6c757d] mb-3">Facts and narrative</div>
+              <div id="report" class="text-[1.2rem] leading-relaxed whitespace-pre-wrap">Generate a scientific report to populate measured facts.</div>
+            </div>
+            <div class="p-4 sm:p-6 bg-[#0b0f14]">
+              <div class="text-[1rem] text-[#adb5bd] mb-3">Precise measurements (JSON)</div>
+              <pre id="raw" class="text-[1.05rem] font-mono text-green-400 overflow-auto max-h-[32rem] whitespace-pre-wrap m-0">{"status":"idle","product":"QClonAudit","org":"BorelSigmaInc"}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div id="api" class="mt-8 sm:mt-12 relative overflow-hidden">
+          <div class="absolute inset-0 bg-gray-900">
+            <div class="absolute inset-0 opacity-10" id="floatCodeLayer"></div>
             <div id="floatParticleLayer"></div>
           </div>
           <div class="relative z-10 p-4 sm:p-6 lg:p-8">
-            <h3 id="api" class="text-xl sm:text-2xl lg:text-[1.6rem] font-normal mb-4 sm:mb-6 text-white">Quantum Protocol Evaluation API</h3>
-            <pre id="apiPre" class="text-sm sm:text-base lg:text-[1.1rem] font-mono text-green-400 leading-relaxed lg:leading-[1.8] overflow-x-auto whitespace-pre"># QClonAudit — No-Cloning + BV evaluation API
-import requests
+            <h3 class="text-xl sm:text-2xl lg:text-[1.6rem] font-normal mb-4 sm:mb-6 text-white">Quantum Protocol Evaluation API</h3>
+            <pre class="text-sm sm:text-base lg:text-[1.1rem] font-mono text-green-400 leading-relaxed overflow-x-auto whitespace-pre"># Download scientific report with precise measurements
+curl -fsSL "http://46.224.200.113:8443/noclone/report/scientific.md?seed=11" -o QClonAudit_report.md
 
-BASE = "http://46.224.200.113:8443"
+# JSON dossier
+curl -fsS "http://46.224.200.113:8443/noclone/report/scientific?seed=11" | jq '.facts, .measurements'
 
-# Catalog research scenarios
-scenarios = requests.get(f"{BASE}/noclone/scenarios").json()
-
-# Run Monte Carlo intercept-resend evaluation
-result = requests.post(f"{BASE}/noclone/scenarios/run", json={
-    "scenario_id": "collective_mc",
-    "seed": 11
-}).json()
-
-# Approximate cloner fidelity vs 5/6 ceiling
-bh = requests.get(f"{BASE}/noclone/proof/bh-cloner").json()
-
-# Bernstein–Vazirani on Aer
-bv = requests.post(f"{BASE}/quantum/bv", json={
-    "secret": "1011",
-    "shots": 2048,
-    "noise_level": 0.0
-}).json()
-
-# Finite-key rate proxy from observed QBER
-fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
-    "n_sifted": 256,
-    "qber": 0.25
-}).json()</pre>
-          </div>
-        </div>
-
-        <div class="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="group bg-white border border-[#e9ecef] p-4 transition-all duration-300 hover:bg-black hover:text-white">
-            <div class="text-[1rem] text-[#6c757d] mb-1 group-hover:text-gray-400 transition-all duration-300">Quantum Backend</div>
-            <div class="text-[1.4rem] font-normal group-hover:text-white transition-all duration-300">Qiskit Aer</div>
-          </div>
-          <div class="group bg-white border border-[#e9ecef] p-4 transition-all duration-300 hover:bg-black hover:text-white">
-            <div class="text-[1rem] text-[#6c757d] mb-1 group-hover:text-gray-400 transition-all duration-300">Cloning Ceiling</div>
-            <div class="text-[1.4rem] font-normal group-hover:text-white transition-all duration-300">F ≤ 5/6</div>
-          </div>
-          <div class="group bg-white border border-[#e9ecef] p-4 transition-all duration-300 hover:bg-black hover:text-white">
-            <div class="text-[1rem] text-[#6c757d] mb-1 group-hover:text-gray-400 transition-all duration-300">IR QBER Expectation</div>
-            <div class="text-[1.4rem] font-normal group-hover:text-white transition-all duration-300">≈ 0.25</div>
-          </div>
-          <div class="group bg-white border border-[#e9ecef] p-4 transition-all duration-300 hover:bg-black hover:text-white">
-            <div class="text-[1rem] text-[#6c757d] mb-1 group-hover:text-gray-400 transition-all duration-300">Marking</div>
-            <div class="text-[1.4rem] font-normal group-hover:text-white transition-all duration-300">Research Eval</div>
-          </div>
-        </div>
-
-        <div class="mt-8 sm:mt-12 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          <div class="border border-[#e9ecef] p-4 sm:p-6">
-            <div class="text-[1rem] text-[#6c757d] mb-3">Evaluation Report</div>
-            <div id="report" class="text-[1.2rem] text-[#000000] leading-relaxed whitespace-pre-wrap">Execute an evaluation to emit the formal report register.</div>
-          </div>
-          <div class="border border-[#e9ecef] p-4 sm:p-6 bg-[#0b0f14]">
-            <div class="text-[1rem] text-[#adb5bd] mb-3">Raw Response</div>
-            <pre id="raw" class="text-[1.05rem] font-mono text-green-400 overflow-auto max-h-72 whitespace-pre-wrap">{"status":"idle","product":"QClonAudit","org":"BorelSigmaInc"}</pre>
+# Individual evaluations
+curl -fsS -X POST http://46.224.200.113:8443/noclone/scenarios/run \
+  -H 'Content-Type: application/json' -d '{"scenario_id":"collective_mc","seed":11}' | jq
+curl -fsS http://46.224.200.113:8443/noclone/proof/bh-cloner | jq
+curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
+  -H 'Content-Type: application/json' -d '{"secret":"1011","shots":2048}' | jq</pre>
           </div>
         </div>
       </div>
     </section>
 
-    <footer class="py-8 sm:py-12 border-t border-[#e9ecef] mt-8 sm:mt-16">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-8 text-center">
-        <p class="text-sm sm:text-base lg:text-[1.1rem] text-[#6c757d]">QClonAudit — No-Cloning Theorem Protocol Evaluation Through Quantum Computing</p>
-        <p class="text-xs sm:text-sm lg:text-[1rem] text-[#adb5bd] mt-2">BorelSigma Inc. • Quantum Protocol Evaluation Platform</p>
-      </div>
+    <footer class="py-8 sm:py-12 border-t border-[#e9ecef] mt-8 sm:mt-16 text-center">
+      <p class="text-[1.1rem] text-[#6c757d] m-0">QClonAudit — protocol evaluation under the no-cloning theorem</p>
+      <p class="text-[1rem] text-[#adb5bd] mt-2 mb-0">BorelSigma Inc. · RESEARCH EVALUATION ARTIFACT</p>
     </footer>
   </div>
 
+  <script src="/static/figures.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
-    const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
-    const pct = (v) => (v == null ? "—" : (Number(v) * 100).toFixed(1) + "%");
+    const fmt = (v, d = 6) => (v == null || Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(d));
+    const pct = (v) => (v == null ? "—" : (Number(v) * 100).toFixed(2) + "%");
+    let lastDossier = null;
 
     const CARDS = [
       {
@@ -277,52 +241,52 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
           { k: "Photon Slots", key: "n" },
           { k: "Trials", key: "trials" },
         ],
-        defaults: { qber: "0.250", alarm: "—", n: "128", trials: "50" },
-        apps: ["Channel disturbance detection", "Abort-threshold calibration", "Adversary strategy comparison", "Presentation-grade IR baseline"],
+        defaults: { qber: "—", alarm: "—", n: "128", trials: "40" },
+        apps: ["Channel disturbance detection", "Abort-threshold calibration", "Adversary strategy comparison", "Reproducible IR baseline"],
         action: "Run Monte Carlo",
       },
       {
         id: "bh_cloner",
         title: "Approximate Cloning Bound",
         badge: "BH + Qiskit",
-        desc: "Bužek–Hillery universal 1→2 cloner fidelity evaluated as an Operator circuit against the analytic 5/6 ceiling.",
+        desc: "Bužek–Hillery universal 1→2 cloner fidelity against the analytic ceiling 5/6.",
         metrics: [
           { k: "Copy Fidelity", key: "fidelity" },
+          { k: "Std", key: "std" },
           { k: "Analytic Ceiling", key: "ceiling" },
-          { k: "Gap to Bound", key: "gap" },
-          { k: "Status", key: "status" },
+          { k: "Gap", key: "gap" },
         ],
-        defaults: { fidelity: "0.833", ceiling: "5/6", gap: "—", status: "Ready" },
-        apps: ["No-cloning quantitative bound", "Universal cloner verification", "Operator fidelity audit", "Defense research artifact"],
+        defaults: { fidelity: "—", std: "—", ceiling: "0.833333", gap: "—" },
+        apps: ["No-cloning quantitative bound", "Universal cloner verification", "Operator fidelity audit", "Submission measurement"],
         action: "Evaluate Cloner",
       },
       {
         id: "bv",
         title: "Bernstein–Vazirani Oracle",
         badge: "Aer + BV",
-        desc: "Hidden-string recovery with a single oracle query class; optional depolarizing noise for robustness checks.",
+        desc: "Hidden-string recovery with a single oracle query class; optional depolarizing noise.",
         metrics: [
           { k: "Measured Secret", key: "measured" },
           { k: "Success Prob.", key: "psuccess" },
           { k: "Shots", key: "shots" },
           { k: "Noise Level", key: "noise" },
         ],
-        defaults: { measured: "—", psuccess: "—", shots: "2048", noise: "0.00" },
-        apps: ["Oracle query complexity", "Noise-robust BV", "Hybrid classical readout", "Research demonstration"],
+        defaults: { measured: "—", psuccess: "—", shots: "2048", noise: "0.000000" },
+        apps: ["Oracle query complexity", "Noise-robust BV", "Classical readout check", "Research demonstration"],
         action: "Run BV",
       },
       {
         id: "helstrom",
         title: "Helstrom Discrimination",
         badge: "Min-error",
-        desc: "Minimum-error discrimination of non-orthogonal BB84 alphabet states; optimal Helstrom success probability.",
+        desc: "Minimum-error discrimination of non-orthogonal BB84 alphabet states.",
         metrics: [
           { k: "Success Prob.", key: "psuccess" },
+          { k: "Error Prob.", key: "perror" },
           { k: "Overlap", key: "overlap" },
-          { k: "Strategy", key: "strategy" },
           { k: "Bound Type", key: "bound" },
         ],
-        defaults: { psuccess: "—", overlap: "—", strategy: "Helstrom", bound: "Optimal" },
+        defaults: { psuccess: "—", perror: "—", overlap: "—", bound: "Optimal" },
         apps: ["State discrimination limits", "BB84 alphabet analysis", "Adversary success ceiling", "Information-theoretic proxy"],
         action: "Compute Bound",
       },
@@ -330,22 +294,22 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
         id: "chsh",
         title: "CHSH Entanglement Test",
         badge: "Bell + Aer",
-        desc: "CHSH correlator on Aer; |S| > 2 excludes local-hidden-variable explanations for the prepared bipartite state.",
+        desc: "CHSH correlator on Aer; |S| > 2 excludes local-hidden-variable models.",
         metrics: [
           { k: "S (CHSH)", key: "S" },
           { k: "Classical Bound", key: "classical" },
           { k: "Tsirelson Bound", key: "tsirelson" },
           { k: "Violation", key: "violation" },
         ],
-        defaults: { S: "—", classical: "2", tsirelson: "2√2", violation: "—" },
-        apps: ["Entanglement verification", "Device-independent proxy", "Nonlocality demonstration", "Research evaluation suite"],
+        defaults: { S: "—", classical: "2.000000", tsirelson: "2.828427", violation: "—" },
+        apps: ["Entanglement verification", "Nonlocality measurement", "Source characterization", "Research evaluation suite"],
         action: "Run CHSH",
       },
       {
         id: "finite_key_stress",
         title: "Finite-Key Security Proxy",
         badge: "QKD + FK",
-        desc: "Large-block intercept-resend with Hoeffding phase-error upper bound and Devetak–Winter rate proxies.",
+        desc: "Hoeffding phase-error upper bound and Devetak–Winter rate proxy from observed QBER.",
         metrics: [
           { k: "Secret Rate Proxy", key: "rate" },
           { k: "Phase Error Upper", key: "phase" },
@@ -365,23 +329,23 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
       const m = metricState[c.id];
       const rows = c.metrics.map((row, i) => {
         const last = i === c.metrics.length - 1;
-        return `<div class="flex justify-between ${last ? "" : "mb-2"}"><span class="text-[#6c757d] group-hover:text-gray-400 transition-all duration-300">${row.k}</span><span class="font-mono text-[#000000] group-hover:text-white transition-all duration-300" data-m="${c.id}.${row.key}">${m[row.key]}</span></div>`;
+        return `<div class="flex justify-between ${last ? "" : "mb-2"}"><span class="text-[#6c757d] group-hover:text-gray-400">${row.k}</span><span class="font-mono text-[#000000] group-hover:text-white" data-m="${c.id}.${row.key}">${m[row.key]}</span></div>`;
       }).join("");
       const apps = c.apps.map((a) => `<div>• ${a}</div>`).join("");
-      return `<div class="group border overflow-hidden transition-all duration-300 bg-white border-[#e9ecef] hover:bg-black hover:text-white focus-within:bg-black focus-within:text-white" data-card="${c.id}">
-        <div class="p-4 sm:p-6 lg:p-[2.4rem] border-b border-[#f8f9fa] group-hover:border-gray-600 transition-all duration-300">
+      return `<div class="group border overflow-hidden transition-all duration-300 bg-white border-[#e9ecef] hover:bg-black hover:text-white" data-card="${c.id}">
+        <div class="p-4 sm:p-6 lg:p-[2.4rem] border-b border-[#f8f9fa] group-hover:border-gray-600">
           <div class="flex justify-between items-start mb-3 sm:mb-[1.2rem]">
-            <h3 class="text-lg sm:text-xl lg:text-[1.8rem] font-normal transition-all duration-300 text-black group-hover:text-white">${c.title}</h3>
-            <span class="text-[1.1rem] text-[#adb5bd] group-hover:text-gray-400 transition-all duration-300">${c.badge}</span>
+            <h3 class="text-lg sm:text-xl lg:text-[1.8rem] font-normal text-black group-hover:text-white">${c.title}</h3>
+            <span class="text-[1.1rem] text-[#adb5bd] group-hover:text-gray-400">${c.badge}</span>
           </div>
-          <p class="text-sm sm:text-base lg:text-[1.2rem] text-[#6c757d] leading-[1.6] mt-4 group-hover:text-gray-300 transition-all duration-300">${c.desc}</p>
+          <p class="text-sm sm:text-base lg:text-[1.2rem] text-[#6c757d] leading-[1.6] mt-4 group-hover:text-gray-300">${c.desc}</p>
         </div>
         <div class="p-4 sm:p-6 lg:p-[2.4rem]">
           <div class="space-y-4 mb-8"><div class="text-[1.1rem]">${rows}</div></div>
-          <div class="space-y-3 pt-4 border-t border-[#f8f9fa] group-hover:border-gray-600 transition-all duration-300">
-            <div class="text-[1rem] text-[#6c757d] group-hover:text-gray-400 transition-all duration-300">Applications:</div>
-            <div class="text-[1.1rem] space-y-2 group-hover:text-gray-300 transition-all duration-300">${apps}</div>
-            <button type="button" data-run="${c.id}" class="mt-4 w-full py-2.5 text-[1.1rem] font-medium border border-[#dee2e6] group-hover:border-gray-500 transition-all duration-300 bg-transparent text-black group-hover:text-white hover:bg-[#0066ff] hover:border-[#0066ff] hover:text-white">${c.action}</button>
+          <div class="space-y-3 pt-4 border-t border-[#f8f9fa] group-hover:border-gray-600">
+            <div class="text-[1rem] text-[#6c757d] group-hover:text-gray-400">Applications:</div>
+            <div class="text-[1.1rem] space-y-2 group-hover:text-gray-300">${apps}</div>
+            <button type="button" data-run="${c.id}" class="mt-4 w-full py-2.5 text-[1.1rem] font-medium border border-[#dee2e6] group-hover:border-gray-500 bg-transparent text-black group-hover:text-white hover:bg-[#0066ff] hover:border-[#0066ff] hover:text-white">${c.action}</button>
           </div>
         </div>
       </div>`;
@@ -400,20 +364,17 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
       metricState[cardId][key] = value;
       document.querySelectorAll(`[data-m="${cardId}.${key}"]`).forEach((el) => { el.textContent = value; });
     }
-
     function setStatus(msg) { $("statusLine").textContent = "Status: " + msg; }
     function showErr(e) {
-      $("err").hidden = false;
       $("err").classList.remove("hidden");
       $("err").textContent = e?.message || String(e);
     }
     function clearErr() {
-      $("err").hidden = true;
       $("err").classList.add("hidden");
       $("err").textContent = "";
     }
     function raw(obj) { $("raw").textContent = JSON.stringify(obj, null, 2); }
-    function note(html) { $("report").innerHTML = html; }
+    function note(text) { $("report").textContent = text; }
     function busy(on, msg) {
       $("app").classList.toggle("busy", on);
       if (msg) setStatus(msg);
@@ -425,8 +386,66 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
         ...opts,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || data.message || res.statusText || "request failed");
+      if (!res.ok) throw new Error((data.detail && (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail))) || res.statusText || "request failed");
       return data;
+    }
+
+    function applyDossierToCards(d) {
+      const m = d.measurements || {};
+      const ir = m.intercept_resend_monte_carlo || {};
+      setMetric("collective_mc", "qber", fmt(ir.qber_mean));
+      setMetric("collective_mc", "alarm", pct(ir.alarm_rate));
+      setMetric("collective_mc", "n", String(ir.n_photons || 128));
+      setMetric("collective_mc", "trials", String(ir.trials || 40));
+      const bh = m.buzek_hillery_cloner || {};
+      setMetric("bh_cloner", "fidelity", fmt(bh.mean_copy_fidelity));
+      setMetric("bh_cloner", "std", fmt(bh.std));
+      setMetric("bh_cloner", "ceiling", fmt(bh.analytic_ceiling));
+      setMetric("bh_cloner", "gap", fmt(bh.gap_to_ceiling));
+      const bv = m.bernstein_vazirani || {};
+      setMetric("bv", "measured", String(bv.measured ?? "—"));
+      setMetric("bv", "psuccess", fmt(bv.success_probability));
+      setMetric("bv", "shots", String(bv.shots || 2048));
+      setMetric("bv", "noise", fmt(bv.noise_level));
+      const he = m.helstrom_discrimination || {};
+      setMetric("helstrom", "psuccess", fmt(he.optimal_success_probability));
+      setMetric("helstrom", "perror", fmt(he.minimum_error_probability));
+      setMetric("helstrom", "overlap", fmt(he.state_overlap));
+      setMetric("helstrom", "bound", "Optimal");
+      const ch = m.chsh_bell_test || {};
+      setMetric("chsh", "S", fmt(ch.S_CHSH));
+      setMetric("chsh", "classical", fmt(ch.classical_bound));
+      setMetric("chsh", "tsirelson", fmt(ch.tsirelson_bound));
+      setMetric("chsh", "violation", ch.violates_local_realism ? "yes" : "no");
+      const fk = m.finite_key_proxy || {};
+      setMetric("finite_key_stress", "rate", fmt(fk.secret_key_rate_lower_proxy));
+      setMetric("finite_key_stress", "phase", fmt(fk.phase_error_upper_bound));
+      setMetric("finite_key_stress", "entropy", fmt(fk.binary_entropy_qber));
+      setMetric("finite_key_stress", "eps", String(fk.failure_probability_epsilon ?? "1e-10"));
+    }
+
+    async function generateScientificReport() {
+      clearErr();
+      busy(true, "generating scientific report…");
+      try {
+        const d = await api("/noclone/report/scientific?seed=11");
+        lastDossier = d;
+        raw(d);
+        applyDossierToCards(d);
+        note(
+          `${d.classification_marking}\n\n` +
+          `${d.title}\nGenerated (UTC): ${d.generated_at_utc}\nSeed: ${d.seed}\nVersion: ${d.version}\n\n` +
+          `Abstract\n${d.abstract}\n\n` +
+          `Measured facts\n` + (d.facts || []).map((f, i) => `${i + 1}. ${f}`).join("\n") +
+          `\n\nDisclaimer\n${d.disclaimer}`
+        );
+        setStatus("scientific report ready · download .md / .txt");
+      } catch (e) {
+        showErr(e);
+        setStatus("error");
+      } finally {
+        busy(false);
+      }
     }
 
     async function runCard(id) {
@@ -440,66 +459,68 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
           });
           raw(data);
           const r = data.result || {};
-          if (id === "collective_mc" || id === "ir_baseline" || id === "finite_key_stress") {
-            setMetric(id === "ir_baseline" ? "collective_mc" : id, "qber", fmt(r.qber_mean));
-            setMetric(id === "ir_baseline" ? "collective_mc" : id, "alarm", pct(r.alarm_rate));
-            setMetric(id === "ir_baseline" ? "collective_mc" : id, "n", String(r.n_photons || $("scale").value));
-            setMetric(id === "ir_baseline" ? "collective_mc" : id, "trials", String(r.trials || "—"));
+          if (r.qber_mean != null) {
+            const target = id === "finite_key_stress" ? "finite_key_stress" : "collective_mc";
+            if (target === "collective_mc") {
+              setMetric("collective_mc", "qber", fmt(r.qber_mean));
+              setMetric("collective_mc", "alarm", pct(r.alarm_rate));
+              setMetric("collective_mc", "n", String(r.n_photons || $("scale").value));
+              setMetric("collective_mc", "trials", String(r.trials || "—"));
+            }
           }
           if (r.finite_key_proxy) {
-            setMetric("finite_key_stress", "rate", fmt(r.finite_key_proxy.secret_key_rate_lower_proxy, 4));
-            setMetric("finite_key_stress", "phase", fmt(r.finite_key_proxy.phase_error_upper_bound, 4));
-            setMetric("finite_key_stress", "entropy", fmt(r.finite_key_proxy.binary_entropy_qber, 4));
+            setMetric("finite_key_stress", "rate", fmt(r.finite_key_proxy.secret_key_rate_lower_proxy));
+            setMetric("finite_key_stress", "phase", fmt(r.finite_key_proxy.phase_error_upper_bound));
+            setMetric("finite_key_stress", "entropy", fmt(r.finite_key_proxy.binary_entropy_qber));
             setMetric("finite_key_stress", "eps", String(r.finite_key_proxy.failure_probability_epsilon));
-          }
-          if (r.qber_mean != null && id === "finite_key_stress" && !r.finite_key_proxy) {
+          } else if (r.qber_mean != null && id === "finite_key_stress") {
             const fk = await api("/noclone/analysis/finite-key", {
               method: "POST",
               body: JSON.stringify({ n_sifted: r.n_photons || 256, qber: r.qber_mean }),
             });
-            setMetric("finite_key_stress", "rate", fmt(fk.secret_key_rate_lower_proxy, 4));
-            setMetric("finite_key_stress", "phase", fmt(fk.phase_error_upper_bound, 4));
-            setMetric("finite_key_stress", "entropy", fmt(fk.binary_entropy_qber, 4));
+            setMetric("finite_key_stress", "rate", fmt(fk.secret_key_rate_lower_proxy));
+            setMetric("finite_key_stress", "phase", fmt(fk.phase_error_upper_bound));
+            setMetric("finite_key_stress", "entropy", fmt(fk.binary_entropy_qber));
             setMetric("finite_key_stress", "eps", String(fk.failure_probability_epsilon));
           }
-          note(`<div class="mb-2 text-[#6c757d]">${data.marking || "RESEARCH EVALUATION ARTIFACT"}</div><div class="mb-2"><strong>${(data.scenario || {}).name || id}</strong></div><div>${r.evaluation_note || r.presentation_takeaway || (data.scenario || {}).blurb || ""}</div>`);
+          note(`${data.marking || "RESEARCH EVALUATION ARTIFACT"}\n\n${(data.scenario || {}).name || id}\n${r.evaluation_note || r.presentation_takeaway || (data.scenario || {}).blurb || ""}`);
         } else if (id === "bh_cloner") {
           const d = await api("/noclone/proof/bh-cloner");
           raw(d);
-          setMetric("bh_cloner", "fidelity", fmt(d.mean_copy_fidelity, 4));
-          setMetric("bh_cloner", "ceiling", "5/6 ≈ 0.8333");
-          setMetric("bh_cloner", "gap", fmt(Math.abs((d.mean_copy_fidelity || 0) - (d.analytic_ceiling || 5 / 6)), 5));
-          setMetric("bh_cloner", "status", "Bound verified");
-          note(`<div class="mb-2 text-[#6c757d]">RESEARCH EVALUATION ARTIFACT</div><div>${d.evaluation_note || "Bužek–Hillery approximate cloner fidelity versus analytic ceiling."}</div>`);
+          setMetric("bh_cloner", "fidelity", fmt(d.mean_copy_fidelity));
+          setMetric("bh_cloner", "std", fmt(d.std));
+          setMetric("bh_cloner", "ceiling", fmt(d.analytic_ceiling));
+          setMetric("bh_cloner", "gap", fmt(Math.abs((d.mean_copy_fidelity || 0) - (d.analytic_ceiling || 5 / 6))));
+          note(d.evaluation_note || "Bužek–Hillery approximate cloner fidelity.");
         } else if (id === "bv") {
           const d = await api("/quantum/bv", {
             method: "POST",
-            body: JSON.stringify({ secret: "1011", shots: Number($("statShots").textContent) || 2048, noise_level: 0 }),
+            body: JSON.stringify({ secret: "1011", shots: 2048, noise_level: 0 }),
           });
           raw(d);
           setMetric("bv", "measured", String(d.measured));
-          setMetric("bv", "psuccess", fmt(d.success_probability, 4));
+          setMetric("bv", "psuccess", fmt(d.success_probability));
           setMetric("bv", "shots", String(d.shots || 2048));
-          setMetric("bv", "noise", fmt(d.noise_level || 0, 2));
-          note(`<div class="mb-2 text-[#6c757d]">RESEARCH EVALUATION ARTIFACT</div><div>${d.presentation_note || "Bernstein–Vazirani hidden-string recovery on Aer."}</div>`);
+          setMetric("bv", "noise", fmt(d.noise || 0));
+          note(d.presentation_note || "Bernstein–Vazirani recovery.");
         } else if (id === "helstrom") {
           const d = await api("/noclone/proof/helstrom");
           raw(d);
-          setMetric("helstrom", "psuccess", fmt(d.optimal_success_probability, 4));
-          setMetric("helstrom", "overlap", fmt(d.overlap ?? d.state_overlap, 4));
-          setMetric("helstrom", "strategy", "Helstrom");
+          setMetric("helstrom", "psuccess", fmt(d.optimal_success_probability));
+          setMetric("helstrom", "perror", fmt(d.minimum_error_probability));
+          setMetric("helstrom", "overlap", fmt(d.state_overlap));
           setMetric("helstrom", "bound", "Optimal");
-          note(`<div class="mb-2 text-[#6c757d]">RESEARCH EVALUATION ARTIFACT</div><div>${d.security_implication || d.evaluation_note || "Helstrom minimum-error discrimination bound."}</div>`);
+          note(d.security_implication || d.evaluation_note || "Helstrom bound.");
         } else if (id === "chsh") {
           const d = await api("/noclone/proof/chsh");
           raw(d);
-          setMetric("chsh", "S", fmt(d.S_CHSH, 4));
-          setMetric("chsh", "classical", "2");
-          setMetric("chsh", "tsirelson", "2√2 ≈ 2.828");
-          setMetric("chsh", "violation", Math.abs(d.S_CHSH) > 2 ? "yes" : "no");
-          note(`<div class="mb-2 text-[#6c757d]">RESEARCH EVALUATION ARTIFACT</div><div>${d.evaluation_note || "CHSH correlator on Aer."}</div>`);
+          setMetric("chsh", "S", fmt(d.S_CHSH));
+          setMetric("chsh", "classical", fmt(d.classical_bound || 2));
+          setMetric("chsh", "tsirelson", fmt(d.tsirelson_bound));
+          setMetric("chsh", "violation", d.violates_local_realism ? "yes" : "no");
+          note(d.evaluation_note || "CHSH correlator.");
         }
-        setStatus(`complete · ${id} · RESEARCH EVALUATION ARTIFACT`);
+        setStatus(`complete · ${id}`);
       } catch (e) {
         showErr(e);
         setStatus("error");
@@ -519,69 +540,49 @@ fk = requests.post(f"{BASE}/noclone/analysis/finite-key", json={
         else if (ptype === "bell" || domain === "bell") id = "chsh";
         else if (domain === "discrimination") id = "helstrom";
         else if (domain === "finitekey") id = "finite_key_stress";
-        else id = "collective_mc";
       }
       await runCard(id);
     }
 
     function seedFloatFx() {
-      const codes = [
-        "noclone.scenarios.run()",
-        "proof.bh_cloner()",
-        "quantum.bv(secret)",
-        "analysis.finite_key()",
-        "proof.chsh()",
-        "proof.helstrom()",
-      ];
-      const layer = $("floatCodeLayer");
+      const codes = ["report.scientific()", "proof.bh_cloner()", "quantum.bv()", "scenarios.run()", "proof.chsh()", "analysis.finite_key()"];
       let html = "";
-      for (let i = 0; i < 15; i++) {
-        const top = (i * 7) % 100;
-        const left = (i * 13) % 100;
-        html += `<div class="absolute text-green-400 font-mono text-xs whitespace-nowrap" style="top:${top}%;left:${left}%;animation-delay:${(i * 0.5).toFixed(1)}s;animation:floatCode 8s linear infinite">${codes[i % codes.length]}</div>`;
+      for (let i = 0; i < 12; i++) {
+        html += `<div class="absolute text-green-400 font-mono text-xs whitespace-nowrap" style="top:${(i * 8) % 100}%;left:${(i * 13) % 100}%;animation:floatCode 8s linear infinite;animation-delay:${(i * 0.4).toFixed(1)}s">${codes[i % codes.length]}</div>`;
       }
-      layer.innerHTML = html;
-      const particles = $("floatParticleLayer");
+      $("floatCodeLayer").innerHTML = html;
       let ph = "";
-      for (let i = 0; i < 18; i++) {
-        const top = 13 + ((i * 7) % 50);
-        const left = 4 + ((i * 11) % 90);
-        const dur = 3 + (i % 4);
-        ph += `<div class="absolute w-1 h-1 bg-blue-400 opacity-30" style="top:${top}%;left:${left}%;animation-delay:${(i * 0.3).toFixed(1)}s;animation:floatParticle ${dur}s linear infinite"></div>`;
+      for (let i = 0; i < 16; i++) {
+        ph += `<div class="absolute w-1 h-1 bg-blue-400 opacity-30" style="top:${13 + (i * 5) % 50}%;left:${4 + (i * 11) % 90}%;animation:floatParticle ${3 + (i % 4)}s linear infinite;animation-delay:${(i * 0.3).toFixed(1)}s"></div>`;
       }
-      particles.innerHTML = ph;
+      $("floatParticleLayer").innerHTML = ph;
     }
 
-    $("scale").addEventListener("change", () => {
-      $("statPhotons").textContent = $("scale").value;
-    });
+    $("scale").addEventListener("change", () => { $("statPhotons").textContent = $("scale").value; });
     $("search").addEventListener("input", () => renderCards($("search").value));
     $("btnRun").addEventListener("click", () => runSelected());
+    $("btnFullReport").addEventListener("click", () => generateScientificReport());
+    $("btnCopyJson").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("raw").textContent);
+        setStatus("JSON copied");
+      } catch (e) {
+        showErr(e);
+      }
+    });
     $("btnReset").addEventListener("click", () => {
       clearErr();
+      lastDossier = null;
       CARDS.forEach((c) => { metricState[c.id] = { ...c.defaults }; });
       renderCards($("search").value);
-      note("Execute an evaluation to emit the formal report register.");
+      note("Generate a scientific report to populate measured facts.");
       raw({ status: "idle", product: "QClonAudit", org: "BorelSigmaInc" });
       setStatus("ready · RESEARCH EVALUATION ARTIFACT");
-    });
-    $("method").addEventListener("change", () => {
-      const map = {
-        collective_mc: "noclone",
-        ir_baseline: "noclone",
-        bh_cloner: "approx",
-        helstrom: "discrimination",
-        chsh: "bell",
-        finite_key_stress: "finitekey",
-        blocklength_sweep: "noclone",
-      };
-      const v = $("method").value;
-      if (map[v]) $("domain").value = map[v];
     });
 
     renderCards();
     seedFloatFx();
-    setStatus("ready · RESEARCH EVALUATION ARTIFACT");
+    if (window.QClonFigures) window.QClonFigures.mount(document);
   </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>QClonAudit — Evaluation Console</title>
+  <title>MAER 1.0 — Evaluation Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -20,6 +20,18 @@
     }
     select { background-image: none; }
     .busy { opacity: 0.55; pointer-events: none; }
+    @media (max-width: 640px) {
+      #btnRun, #btnFullReport, #btnReset, #btnDownloadMd, #btnDownloadTxt {
+        width: 100%;
+        text-align: center;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .group button[data-run] { min-height: 44px; }
+      select, input { font-size: 16px !important; } /* prevent iOS zoom */
+    }
     @keyframes floatCode {
       0% { transform: translateY(0) translateX(0); opacity: 0.3; }
       25% { transform: translateY(-10px) translateX(5px); opacity: 0.7; }
@@ -38,24 +50,33 @@
 </head>
 <body>
   <div id="app" class="min-h-screen bg-white text-black">
-    <nav class="fixed top-0 left-0 right-0 backdrop-blur-[10px] border-b z-[1000] py-[1.2rem] bg-white/98 border-[#e9ecef]">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between">
-        <div class="flex items-center gap-4 sm:gap-16">
-          <a class="text-[1.4rem] font-normal tracking-[0.05em] no-underline text-black hover:text-blue-600" href="/">QClonAudit</a>
-          <ul class="hidden md:flex list-none gap-6 lg:gap-12 m-0 p-0">
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/">Program</a></li>
-            <li><a class="text-[1.1rem] no-underline text-[#0066ff]" href="/demo">Evaluation</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/doc">Manual</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/openapi">OpenAPI</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="/docs">Try API</a></li>
-            <li><a class="text-[1.1rem] no-underline hover:opacity-60 text-[#000000]" href="#report-panel">Report</a></li>
-          </ul>
+    <nav class="q-nav">
+      <div class="q-nav-inner">
+        <a class="q-brand" href="/">MAER <span class="ver">1.0</span></a>
+        <ul class="q-links">
+          <li><a href="/">Program</a></li>
+          <li><a class="active" href="/demo">Evaluation</a></li>
+          <li><a href="/doc">Manual</a></li>
+          <li><a href="/openapi">OpenAPI</a></li>
+          <li><a href="/docs">Try API</a></li>
+          <li><a href="#report-panel">Report</a></li>
+        </ul>
+        <div class="q-nav-actions">
+          <div class="q-mark" aria-hidden="true">M</div>
+          <button id="btnMenu" class="q-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
         </div>
-        <div class="flex items-center justify-center w-10 h-10 bg-gray-100 text-black"><span class="text-xl font-bold">Q</span></div>
       </div>
     </nav>
+    <div id="mobileNav" class="q-drawer">
+      <a href="/">Program</a>
+      <a class="active" href="/demo">Evaluation</a>
+      <a href="/doc">Manual</a>
+      <a href="/openapi">OpenAPI</a>
+      <a href="/docs">Try API</a>
+      <a href="#report-panel">Report</a>
+    </div>
 
-    <header class="mt-16 sm:mt-20 py-8 sm:py-16 px-4 sm:px-8 border-b bg-gradient-to-b from-[#f8f9fa] to-white border-[#e9ecef]">
+    <header class="mt-[6.2rem] py-8 sm:py-16 px-4 sm:px-8 border-b bg-gradient-to-b from-[#f8f9fa] to-white border-[#e9ecef]">
       <div class="max-w-[1200px] mx-auto">
         <h1 class="text-2xl sm:text-3xl lg:text-[3.2rem] font-extralight mb-4 tracking-[-0.02em] text-black">Quantum Protocol Evaluation Platform</h1>
         <p class="text-base sm:text-lg lg:text-[1.3rem] max-w-[700px] mb-6 text-[#6c757d]">
@@ -79,7 +100,7 @@
       </div>
     </header>
 
-    <section class="py-8 sm:py-12 border-b sticky top-16 sm:top-20 z-[100] bg-white border-[#e9ecef]">
+    <section class="py-6 sm:py-12 border-b sticky top-[5.8rem] z-[100] bg-white border-[#e9ecef]">
       <div class="max-w-[1200px] mx-auto px-4 sm:px-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
           <div>
@@ -140,7 +161,7 @@
             <span>Quantum Shots: <span id="statShots">2048</span></span>
             <span>Abort Threshold: <span id="statAbort">0.11</span></span>
           </div>
-          <div class="flex flex-wrap gap-3">
+          <div class="flex flex-col sm:flex-row flex-wrap gap-3 w-full lg:w-auto">
             <button id="btnRun" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium bg-black text-white hover:bg-[#0066ff]">Run Evaluation</button>
             <button id="btnFullReport" type="button" class="px-5 py-2.5 text-[1.2rem] font-medium border border-[#dee2e6] bg-white hover:bg-black hover:text-white">Generate Scientific Report</button>
             <a id="btnDownloadMd" class="px-5 py-2.5 text-[1.2rem] font-medium border border-[#dee2e6] bg-white hover:bg-black hover:text-white no-underline text-black" href="/noclone/report/scientific.md?seed=11">Download .md</a>
@@ -153,24 +174,28 @@
       </div>
     </section>
 
-    <section class="py-8 sm:py-12 border-b border-[#e9ecef] bg-white">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-8">
-        <h2 class="text-[1.8rem] font-normal mb-2">Geometric figures</h2>
-        <p class="text-[1.2rem] text-[#6c757d] mb-6">Line drawings for the evaluation narrative.</p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="bloch" width="640" height="240"></canvas></div>
-          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="cloningMap" width="640" height="240"></canvas></div>
-          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="fidelityBound" width="640" height="240"></canvas></div>
-          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="interceptResend" width="640" height="240"></canvas></div>
-          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="chshRegion" width="640" height="240"></canvas></div>
-          <div class="fig-frame border border-[#e9ecef] p-4"><canvas data-fig="bvCircuit" width="640" height="240"></canvas></div>
-        </div>
-      </div>
-    </section>
 
     <section id="protocols" class="py-8 sm:py-16 bg-white">
       <div class="max-w-[1200px] mx-auto px-4 sm:px-8">
         <div id="cardGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"></div>
+
+        
+        <div id="graphs-panel" class="mt-8 sm:mt-12 border border-[#e9ecef]">
+          <div class="p-4 sm:p-6 border-b border-[#f8f9fa]">
+            <h3 class="text-[1.6rem] font-normal m-0">Measurement graphs</h3>
+            <p class="text-[1.1rem] text-[#6c757d] mt-2 mb-0">Shown only after evaluations return numeric samples.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+            <div class="p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[#e9ecef]">
+              <div class="text-[1rem] text-[#6c757d] mb-3">QBER histogram (Monte Carlo)</div>
+              <canvas id="chartHist" width="640" height="260" class="w-full border border-[#e9ecef] bg-white"></canvas>
+            </div>
+            <div class="p-4 sm:p-6">
+              <div class="text-[1rem] text-[#6c757d] mb-3">Key measured values</div>
+              <canvas id="chartMetrics" width="640" height="260" class="w-full border border-[#e9ecef] bg-white"></canvas>
+            </div>
+          </div>
+        </div>
 
         <div id="report-panel" class="mt-8 sm:mt-12 border border-[#e9ecef]">
           <div class="p-4 sm:p-6 border-b border-[#f8f9fa] flex flex-wrap justify-between gap-3 items-center">
@@ -187,7 +212,7 @@
             </div>
             <div class="p-4 sm:p-6 bg-[#0b0f14]">
               <div class="text-[1rem] text-[#adb5bd] mb-3">Precise measurements (JSON)</div>
-              <pre id="raw" class="text-[1.05rem] font-mono text-green-400 overflow-auto max-h-[32rem] whitespace-pre-wrap m-0">{"status":"idle","product":"QClonAudit","org":"BorelSigmaInc"}</pre>
+              <pre id="raw" class="text-[1.05rem] font-mono text-green-400 overflow-auto max-h-[32rem] whitespace-pre-wrap m-0">{"status":"idle","product":"MAER 1.0","org":"BorelSigmaInc"}</pre>
             </div>
           </div>
         </div>
@@ -200,7 +225,7 @@
           <div class="relative z-10 p-4 sm:p-6 lg:p-8">
             <h3 class="text-xl sm:text-2xl lg:text-[1.6rem] font-normal mb-4 sm:mb-6 text-white">Quantum Protocol Evaluation API</h3>
             <pre class="text-sm sm:text-base lg:text-[1.1rem] font-mono text-green-400 leading-relaxed overflow-x-auto whitespace-pre"># Download scientific report with precise measurements
-curl -fsSL "http://46.224.200.113:8443/noclone/report/scientific.md?seed=11" -o QClonAudit_report.md
+curl -fsSL "http://46.224.200.113:8443/noclone/report/scientific.md?seed=11" -o MAER_1.0_report.md
 
 # JSON dossier
 curl -fsS "http://46.224.200.113:8443/noclone/report/scientific?seed=11" | jq '.facts, .measurements'
@@ -217,17 +242,43 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
     </section>
 
     <footer class="py-8 sm:py-12 border-t border-[#e9ecef] mt-8 sm:mt-16 text-center">
-      <p class="text-[1.1rem] text-[#6c757d] m-0">QClonAudit — protocol evaluation under the no-cloning theorem</p>
+      <p class="text-[1.1rem] text-[#6c757d] m-0">MAER 1.0 — protocol evaluation under the no-cloning theorem</p>
       <p class="text-[1rem] text-[#adb5bd] mt-2 mb-0">BorelSigma Inc. · RESEARCH EVALUATION ARTIFACT</p>
     </footer>
   </div>
 
-  <script src="/static/figures.js"></script>
+  <script src="/static/nav.js"></script>
+  <script src="/static/charts.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const fmt = (v, d = 6) => (v == null || Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(d));
     const pct = (v) => (v == null ? "—" : (Number(v) * 100).toFixed(2) + "%");
     let lastDossier = null;
+    let lastHistogram = null;
+
+    function initCharts() {
+      if (!window.MaerCharts) return;
+      MaerCharts.qberHistogram($("chartHist"), lastHistogram, 0.11);
+      MaerCharts.metricBars($("chartMetrics"), []);
+    }
+
+    function renderMetricBarsFromDossier(d) {
+      if (!window.MaerCharts || !d || !d.measurements) return;
+      const m = d.measurements;
+      const rows = [
+        { label: "QBER mean", value: m.intercept_resend_monte_carlo?.qber_mean, ref: 0.25 },
+        { label: "Copy fidelity F", value: m.buzek_hillery_cloner?.mean_copy_fidelity, ref: 5 / 6 },
+        { label: "Helstrom P*", value: m.helstrom_discrimination?.optimal_success_probability },
+        { label: "CHSH |S|", value: Math.abs(m.chsh_bell_test?.S_CHSH || 0), ref: 2 },
+        { label: "BV success", value: m.bernstein_vazirani?.success_probability },
+      ].filter((r) => r.value != null && !Number.isNaN(Number(r.value)));
+      MaerCharts.metricBars($("chartMetrics"), rows);
+      const hist = m.intercept_resend_monte_carlo?.histogram;
+      if (hist && hist.length) {
+        lastHistogram = hist;
+        MaerCharts.qberHistogram($("chartHist"), hist, m.intercept_resend_monte_carlo.abort_threshold || 0.11);
+      }
+    }
 
     const CARDS = [
       {
@@ -432,6 +483,7 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
         lastDossier = d;
         raw(d);
         applyDossierToCards(d);
+        renderMetricBarsFromDossier(d);
         note(
           `${d.classification_marking}\n\n` +
           `${d.title}\nGenerated (UTC): ${d.generated_at_utc}\nSeed: ${d.seed}\nVersion: ${d.version}\n\n` +
@@ -467,6 +519,10 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
               setMetric("collective_mc", "n", String(r.n_photons || $("scale").value));
               setMetric("collective_mc", "trials", String(r.trials || "—"));
             }
+          }
+          if (r.histogram && window.MaerCharts) {
+            lastHistogram = r.histogram;
+            MaerCharts.qberHistogram($("chartHist"), r.histogram, r.threshold || 0.11);
           }
           if (r.finite_key_proxy) {
             setMetric("finite_key_stress", "rate", fmt(r.finite_key_proxy.secret_key_rate_lower_proxy));
@@ -573,16 +629,18 @@ curl -fsS -X POST http://46.224.200.113:8443/quantum/bv \
     $("btnReset").addEventListener("click", () => {
       clearErr();
       lastDossier = null;
+      lastHistogram = null;
       CARDS.forEach((c) => { metricState[c.id] = { ...c.defaults }; });
       renderCards($("search").value);
       note("Generate a scientific report to populate measured facts.");
-      raw({ status: "idle", product: "QClonAudit", org: "BorelSigmaInc" });
+      raw({ status: "idle", product: "MAER 1.0", org: "BorelSigmaInc" });
+      initCharts();
       setStatus("ready · RESEARCH EVALUATION ARTIFACT");
     });
 
     renderCards();
     seedFloatFx();
-    if (window.QClonFigures) window.QClonFigures.mount(document);
+    initCharts();
   </script>
 </body>
 </html>

@@ -17,7 +17,7 @@ _OPENAPI = _STATIC / "openapi.html"
 
 @router.get("/", response_class=HTMLResponse, include_in_schema=False)
 def landing() -> FileResponse:
-    """QClonAudit program overview."""
+    """MAER 1.0 program overview."""
     return FileResponse(_INDEX, media_type="text/html; charset=utf-8")
 
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 PURPOSE = (
-    "QClonAudit proves the No-Cloning Theorem on a live API: "
+    "MAER 1.0 proves the No-Cloning Theorem on a live API: "
     "an attacker cannot make an exact independent copy of an unknown quantum state "
     "without disturbing the original transmission. "
     "Bernstein–Vazirani is the flagship quantum demo on the same server."
@@ -11,7 +11,7 @@ PURPOSE = (
 
 # Only endpoints that work on this Hetzner deployment today.
 LIVE_API = [
-    {"method": "GET", "path": "/", "use": "Program overview and geometric figures"},
+    {"method": "GET", "path": "/", "use": "Program overview"},
     {"method": "GET", "path": "/demo", "use": "Interactive evaluation console"},
     {"method": "GET", "path": "/doc", "use": "Instruction manual"},
     {"method": "GET", "path": "/openapi", "use": "Human OpenAPI reference page"},

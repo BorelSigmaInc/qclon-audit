@@ -4,8 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "QClonAudit"
-    app_version: str = "0.7.0"
+    app_name: str = "MAER 1.0"
+    app_version: str = "0.7.1"
     host_bind: str = "0.0.0.0"
     port: int = 8000
     redis_url: str = "redis://127.0.0.1:6379/0"

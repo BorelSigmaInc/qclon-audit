@@ -8,7 +8,7 @@ from app.core.config import settings
 from app.routers import docs_page, gpu_ml, infra, noclone, quantum, ram
 
 app = FastAPI(
-    title="QClonAudit",
+    title="MAER 1.0",
     version=settings.app_version,
     description=(
         f"{PURPOSE}\n\n"
@@ -49,7 +49,7 @@ docs_page.mount_static(app)
 def health() -> dict:
     return {
         "status": "ok",
-        "service": "QClonAudit",
+        "service": "MAER 1.0",
         "version": settings.app_version,
         "program": "/",
         "demo": "/demo",

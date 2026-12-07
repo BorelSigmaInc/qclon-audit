@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>QClonAudit — Instruction Manual</title>
+  <title>MAER 1.0 — Instruction Manual</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,24 +12,35 @@
 <body>
   <nav class="q-nav">
     <div class="q-nav-inner">
-      <a class="q-brand" href="/">QClonAudit</a>
+      <a class="q-brand" href="/">MAER <span class="ver">1.0</span></a>
       <ul class="q-links">
-        <li><a href="/">Program</a></li>
+                <li><a href="/">Program</a></li>
         <li><a href="/demo">Evaluation</a></li>
         <li><a class="active" href="/doc">Manual</a></li>
         <li><a href="/openapi">OpenAPI</a></li>
         <li><a href="/docs">Try API</a></li>
-        <li><a href="/api">Route map</a></li>
+        <li><a href="/noclone/report/scientific.md?seed=11">Report</a></li>
       </ul>
-      <div class="q-mark" aria-hidden="true">Q</div>
+      <div class="q-nav-actions">
+        <div class="q-mark" aria-hidden="true">M</div>
+        <button id="btnMenu" class="q-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+      </div>
     </div>
   </nav>
+  <div id="mobileNav" class="q-drawer">
+        <a href="/">Program</a>
+    <a href="/demo">Evaluation</a>
+    <a class="active" href="/doc">Manual</a>
+    <a href="/openapi">OpenAPI</a>
+    <a href="/docs">Try API</a>
+    <a href="/noclone/report/scientific.md?seed=11">Report</a>
+  </div>
 
   <header class="q-hero">
     <div class="q-hero-inner">
       <h1>Instruction Manual</h1>
       <p>
-        Operational and mathematical guide for the QClonAudit evaluation service.
+        Operational and mathematical guide for the MAER 1.0 evaluation service.
         Intended for independent reproduction of every live claim.
       </p>
       <div class="q-actions">
@@ -44,7 +55,7 @@
     <div class="q-wrap q-prose">
       <h2>1. Scope</h2>
       <p>
-        QClonAudit is a research evaluation API. It does not claim product accreditation,
+        MAER 1.0 is a research evaluation API. It does not claim product accreditation,
         cryptographic certification, or device-independent security for a physical QKD link.
         Reported quantities are simulation-backed research artifacts with explicit marking
         <code>RESEARCH EVALUATION ARTIFACT</code>.
@@ -73,7 +84,7 @@
       <div class="q-eq">
         <span class="tag">Approximate cloning</span>
         Universal qubit 1→2 cloner (Bužek–Hillery): mean copy fidelity F = 5/6.<br />
-        QClonAudit evaluates the isometry as a Qiskit Operator and reports mean_copy_fidelity.
+        MAER 1.0 evaluates the isometry as a Qiskit Operator and reports mean_copy_fidelity.
       </div>
       <p></p>
       <div class="q-eq">
@@ -92,15 +103,6 @@
         <span class="tag">Finite-key proxy (illustrative)</span>
         Phase-error upper bound via Hoeffding; secret-key rate lower proxy<br />
         r ≳ 1 − h(q) − h(φ̂) with binary entropy h. ε-failure is an input parameter.
-      </div>
-
-      <div class="q-grid-2" style="margin-top:2rem">
-        <div class="fig-frame"><canvas data-fig="cloningMap" width="640" height="240"></canvas></div>
-        <div class="fig-frame"><canvas data-fig="interceptResend" width="640" height="240"></canvas></div>
-        <div class="fig-frame"><canvas data-fig="fidelityBound" width="640" height="240"></canvas></div>
-        <div class="fig-frame"><canvas data-fig="chshRegion" width="640" height="240"></canvas></div>
-        <div class="fig-frame"><canvas data-fig="bvCircuit" width="640" height="240"></canvas></div>
-        <div class="fig-frame"><canvas data-fig="bb84Bases" width="640" height="240"></canvas></div>
       </div>
 
       <h2>3. Surfaces (do not confuse)</h2>
@@ -221,9 +223,10 @@ curl -s -X POST $BASE/noclone/stress/sweep \
   </section>
 
   <footer class="q-footer">
-    <div>QClonAudit instruction manual</div>
+    <div>MAER 1.0 instruction manual</div>
     <div class="sub">BorelSigma Inc. · RESEARCH EVALUATION ARTIFACT</div>
   </footer>
-  <script src="/static/figures.js"></script>
+  <script src="/static/nav.js"></script>
+  
 </body>
 </html>

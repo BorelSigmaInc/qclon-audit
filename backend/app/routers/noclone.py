@@ -203,7 +203,7 @@ def scientific_report_markdown(seed: int = Query(default=11, ge=0, le=10_000_000
     """Download a Markdown scientific report with precise measurements."""
     dossier = build_scientific_dossier(seed=seed)
     body = dossier_to_markdown(dossier)
-    filename = f"QClonAudit_scientific_report_seed{seed}.md"
+    filename = f"MAER_1.0_scientific_report_seed{seed}.md"
     return Response(
         content=body,
         media_type="text/markdown; charset=utf-8",
@@ -220,7 +220,7 @@ def scientific_report_text(seed: int = Query(default=11, ge=0, le=10_000_000)) -
     """Download a plain-text scientific report with precise measurements."""
     dossier = build_scientific_dossier(seed=seed)
     body = dossier_to_markdown(dossier)
-    filename = f"QClonAudit_scientific_report_seed{seed}.txt"
+    filename = f"MAER_1.0_scientific_report_seed{seed}.txt"
     return Response(
         content=body,
         media_type="text/plain; charset=utf-8",

@@ -64,6 +64,7 @@ def build_scientific_dossier(seed: int = 11) -> dict[str, Any]:
             "alarm_rate": _f(mc.get("alarm_rate", 0.0), 6),
             "abort_threshold": _f(settings.qber_alarm_threshold, 4),
             "asymptotic_expectation": 0.25,
+            "histogram": mc.get("histogram") or [],
         },
         "buzek_hillery_cloner": {
             "samples": bh["samples"],
@@ -141,7 +142,7 @@ def build_scientific_dossier(seed: int = 11) -> dict[str, Any]:
     ]
 
     return {
-        "title": "QClonAudit Scientific Evaluation Report",
+        "title": "MAER 1.0 Scientific Evaluation Report",
         "classification_marking": "RESEARCH EVALUATION ARTIFACT — NOT AN OPERATIONAL ACCREDITATION",
         "organization": "BorelSigma Inc.",
         "service": settings.app_name,
@@ -150,7 +151,7 @@ def build_scientific_dossier(seed: int = 11) -> dict[str, Any]:
         "seed": seed,
         "host_public_base": "http://46.224.200.113:8443",
         "abstract": (
-            "This report aggregates reproducible measurements from the QClonAudit evaluation "
+            "This report aggregates reproducible measurements from the MAER 1.0 evaluation "
             "service: intercept-resend disturbance on a BB84-style channel, Bužek–Hillery "
             "approximate cloning fidelity, Helstrom discrimination, CHSH correlators, "
             "Bernstein–Vazirani recovery, and finite-key rate proxies."

@@ -1,4 +1,4 @@
-# QClonAudit
+# MAER 1.0
 
 Research evaluation API for the no-cloning theorem, approximate cloning fidelity, Helstrom discrimination, CHSH tests, finite-key proxies, and Bernstein–Vazirani recovery.
 
@@ -26,7 +26,7 @@ Marking: `RESEARCH EVALUATION ARTIFACT — NOT AN OPERATIONAL ACCREDITATION`
 
 ```bash
 BASE=http://46.224.200.113:8443
-curl -fsSL "$BASE/noclone/report/scientific.md?seed=11" -o QClonAudit_report.md
+curl -fsSL "$BASE/noclone/report/scientific.md?seed=11" -o MAER_1.0_report.md
 curl -fsS "$BASE/noclone/report/scientific?seed=11" | jq '.facts, .measurements'
 ```
 

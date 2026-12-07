@@ -1,6 +1,6 @@
 # Isolated QClonAudit stack — does not touch existing Hetzner services.
-# Public bind: 0.0.0.0:8443 (cloud access). Own network: qclon-net.
-# Redis stays internal-only (no host port).
+# Public API: 0.0.0.0:8443. Redis internal-only on qclon-net.
+# Caps leave ~20 GB for co-tenants on the 30 GB host.
 
 services:
   api:
@@ -13,21 +13,42 @@ services:
       - .env
     environment:
       REDIS_URL: redis://qclon-redis:6379/0
+      APP_VERSION: "0.2.0"
     depends_on:
       - redis
     networks:
       - qclon-net
-    mem_limit: 2g
-    cpus: 1.5
+    mem_limit: 6g
+    cpus: 4.0
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--workers",
+        "2",
+      ]
 
   redis:
     image: redis:7-alpine
     container_name: qclon-redis
     restart: unless-stopped
-    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    command:
+      [
+        "redis-server",
+        "--maxmemory",
+        "3gb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+        "--save",
+        "",
+      ]
     networks:
       - qclon-net
-    mem_limit: 512m
+    mem_limit: 4g
     # No host port publish — internal only
 
 networks:

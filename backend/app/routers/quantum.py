@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.core.bv import bernstein_vazirani_circuit, run_bv
+from app.core.capabilities import QPU_SKILLS
 
 router = APIRouter(prefix="/quantum", tags=["quantum"])
 
@@ -17,39 +18,8 @@ class BVRequest(BaseModel):
 def list_qpu_skills() -> dict:
     return {
         "tier": "QPU",
-        "count": 30,
-        "skills": [
-            "Bernstein-Vazirani",
-            "Deutsch-Jozsa",
-            "Grover",
-            "QFT",
-            "Phase estimation",
-            "VQE",
-            "QAOA",
-            "Teleportation",
-            "Superdense coding",
-            "BB84",
-            "E91",
-            "No-Cloning demo",
-            "Bell prep",
-            "GHZ prep",
-            "CHSH",
-            "QRNG",
-            "State tomography",
-            "Randomized benchmarking",
-            "Zero-noise extrapolation",
-            "Readout error mitigation",
-            "Transpiler levels",
-            "Qubit routing",
-            "Pauli twirling",
-            "Dynamical decoupling",
-            "Pulse control",
-            "Quantum kernels",
-            "Amplitude estimation",
-            "Hamiltonian simulation",
-            "Quantum walks",
-            "QSVM",
-        ],
+        "count": len(QPU_SKILLS),
+        "skills": QPU_SKILLS,
         "note": "Aer simulator is default on Hetzner; IBM hardware reserved for ≤3 min budget runs.",
     }
 

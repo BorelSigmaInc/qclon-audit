@@ -2,17 +2,21 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.core.config import settings
-from app.routers import gpu_ml, noclone, quantum, ram
+from app.routers import docs_page, gpu_ml, infra, noclone, quantum, ram
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description=(
-        "QClonAudit: Bernstein–Vazirani hybrid backend with No-Cloning audit, "
-        "QPU (Aer), GPU proxy, and high-RAM demos."
+        "QClonAudit: No-Cloning audit + Bernstein–Vazirani hybrid backend "
+        "(QPU Aer, high-RAM/CPU on Hetzner, optional GPU proxy). "
+        "Human manual: GET /doc · OpenAPI: /docs"
     ),
+    docs_url="/docs",
+    redoc_url="/redoc",
 )
 
 origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
@@ -24,6 +28,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(docs_page.router)
+app.include_router(infra.router)
 app.include_router(quantum.router)
 app.include_router(noclone.router)
 app.include_router(ram.router)
@@ -36,21 +42,12 @@ def health() -> dict:
         "status": "ok",
         "service": settings.app_name,
         "version": settings.app_version,
-        "tiers": ["quantum", "noclone", "ram", "gpu"],
+        "tiers": ["quantum", "noclone", "ram", "gpu", "infra"],
+        "manual": "/doc",
+        "openapi_ui": "/docs",
     }
 
 
 @app.get("/")
-def root() -> dict:
-    return {
-        "service": settings.app_name,
-        "docs": "/docs",
-        "health": "/health",
-        "endpoints": {
-            "bv": "POST /quantum/bv",
-            "noclone_send": "POST /noclone/send",
-            "noclone_clone": "POST /noclone/attack/clone",
-            "noclone_monitor": "GET /noclone/monitor/{session_id}",
-            "noclone_report": "GET /noclone/report/{session_id}",
-        },
-    }
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/doc")

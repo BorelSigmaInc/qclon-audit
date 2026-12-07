@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QClonAudit — Instruction Manual</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #171e26;
+      --ink: #e7eef7;
+      --muted: #9db0c5;
+      --accent: #3db8a0;
+      --accent-2: #f0b429;
+      --line: #2a3644;
+      --code: #0b1015;
+      --warn: #e36d6d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1a3a36 0%, transparent 50%),
+        radial-gradient(900px 500px at 100% 0%, #2a2618 0%, transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      padding: 2.5rem 1.25rem 1.25rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header h1 {
+      font-family: "IBM Plex Serif", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 0 0 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    header p.lead { color: var(--muted); max-width: 46rem; margin: 0.5rem 0 0; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .badge {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .badge strong { color: var(--accent); font-weight: 600; }
+    main { max-width: 980px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+    nav.toc {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0 2rem;
+    }
+    nav.toc h2 { margin: 0 0 0.6rem; font-size: 0.95rem; color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.06em; }
+    nav.toc ol { margin: 0; padding-left: 1.2rem; }
+    nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line); }
+    nav.toc a:hover { color: var(--accent); }
+    section {
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem 1.4rem;
+      margin-bottom: 1.1rem;
+    }
+    section h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      font-family: "IBM Plex Serif", Georgia, serif;
+    }
+    section h3 { margin: 1.1rem 0 0.4rem; font-size: 1rem; color: var(--accent); }
+    p { margin: 0.45rem 0; color: #d5e0ec; }
+    ul, ol { margin: 0.4rem 0 0.6rem; padding-left: 1.25rem; color: #d5e0ec; }
+    li { margin: 0.25rem 0; }
+    code, pre {
+      font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      color: #cfe7ff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.6rem 0 0.2rem;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 0.55rem 0.4rem;
+      vertical-align: top;
+    }
+    th { color: var(--accent-2); font-weight: 600; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.85rem;
+      background: #121820;
+    }
+    .card strong { display: block; margin-bottom: 0.25rem; }
+    .muted { color: var(--muted); }
+    .warn {
+      border-left: 3px solid var(--warn);
+      padding-left: 0.75rem;
+      color: #f0c7c7;
+    }
+    footer {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    a.btn {
+      display: inline-block;
+      margin: 0.35rem 0.35rem 0 0;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #04140f;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    a.btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>QClonAudit Instruction Manual</h1>
+    <p class="lead">
+      Cloud-hosted research API that proves the <strong>No-Cloning Theorem</strong> in a live BB84-style
+      audit, runs <strong>Bernstein–Vazirani</strong> on a quantum simulator, and exposes high-RAM / CPU
+      workloads on a Hetzner host (30&nbsp;GB RAM, 16&nbsp;vCPU). Clients need no local GPU, QPU, or heavy storage.
+    </p>
+    <div class="badge-row">
+      <span class="badge"><strong>Public API</strong> http://46.224.200.113:8443</span>
+      <span class="badge"><strong>OpenAPI</strong> /docs</span>
+      <span class="badge"><strong>Catalog</strong> /capabilities</span>
+      <span class="badge"><strong>Repo</strong> BorelSigmaInc/qclon-audit</span>
+    </div>
+    <div style="margin-top:1rem">
+      <a class="btn" href="/docs">Interactive API (/docs)</a>
+      <a class="btn secondary" href="/capabilities">JSON capabilities</a>
+      <a class="btn secondary" href="/health">Health</a>
+      <a class="btn secondary" href="/infra/host">Host profile</a>
+    </div>
+  </header>
+
+  <main>
+    <nav class="toc">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#what">What this program is for</a></li>
+        <li><a href="#quickstart">Quick start (any device)</a></li>
+        <li><a href="#architecture">Architecture &amp; Hetzner fabric</a></li>
+        <li><a href="#noclone">No-Cloning audit walkthrough</a></li>
+        <li><a href="#bv">Bernstein–Vazirani walkthrough</a></li>
+        <li><a href="#ram">High-RAM / CPU workloads</a></li>
+        <li><a href="#gpu">GPU tier (optional)</a></li>
+        <li><a href="#capabilities">Full capability matrix</a></li>
+        <li><a href="#dependencies">Dependencies</a></li>
+        <li><a href="#ops">Operations &amp; safety</a></li>
+      </ol>
+    </nav>
+
+    <section id="what">
+      <h2>1. What this program is for</h2>
+      <p>
+        <strong>QClonAudit</strong> turns a textbook quantum principle into an operable cloud service:
+        an attacker cannot produce an <em>exact independent copy</em> of an <em>unknown quantum state</em>
+        without disturbing the original transmission.
+      </p>
+      <ul>
+        <li><strong>Security research:</strong> quantify attack disturbance via QBER alarms.</li>
+        <li><strong>Education:</strong> layman + technical reports with classic citations.</li>
+        <li><strong>Hybrid compute:</strong> QPU simulation (Aer), optional IBM hardware budget, GPU proxy, and multi-GB RAM jobs on Hetzner CPU.</li>
+      </ul>
+      <p class="warn">
+        This service is a research / demonstration stack. Do not use it as a production QKD product without
+        independent cryptographic review.
+      </p>
+    </section>
+
+    <section id="quickstart">
+      <h2>2. Quick start (any device)</h2>
+      <p>No local install required. From a phone, laptop, or CI runner:</p>
+      <pre>curl http://46.224.200.113:8443/health
+
+# 1) Start a BB84-style send session
+SID=$(curl -s -X POST http://46.224.200.113:8443/noclone/send \
+  -H 'Content-Type: application/json' \
+  -d '{"n":32,"seed":7}' | jq -r .session_id)
+
+# 2) Attempt an illegal exact clone / measure-and-resend attack
+curl -s -X POST http://46.224.200.113:8443/noclone/attack/clone \
+  -H 'Content-Type: application/json' \
+  -d "{\"session_id\":\"$SID\"}" | jq
+
+# 3) Read monitor + report
+curl -s http://46.224.200.113:8443/noclone/monitor/$SID | jq
+curl -s http://46.224.200.113:8443/noclone/report/$SID | jq
+
+# 4) Run Bernstein–Vazirani
+curl -s -X POST http://46.224.200.113:8443/quantum/bv \
+  -H 'Content-Type: application/json' \
+  -d '{"secret":"1011","shots":256}' | jq</pre>
+      <p class="muted">Prefer a GUI? Open <code>/docs</code> for Swagger “Try it out”.</p>
+    </section>
+
+    <section id="architecture">
+      <h2>3. Architecture &amp; Hetzner fabric</h2>
+      <div class="grid">
+        <div class="card"><strong>Host</strong><span class="muted">AMD EPYC-Genoa · 16 vCPU · 30 GB RAM · ~600 GB disk</span></div>
+        <div class="card"><strong>Public edge</strong><span class="muted">0.0.0.0:8443 → qclon-api container</span></div>
+        <div class="card"><strong>Redis</strong><span class="muted">Internal qclon-net only · 4 GB LRU cache</span></div>
+        <div class="card"><strong>Isolation</strong><span class="muted">~/qclon only · no changes to /opt or other stacks</span></div>
+      </div>
+      <h3>Dedicated qclon resource caps</h3>
+      <table>
+        <thead><tr><th>Component</th><th>Limit</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>qclon-api</td><td>6 GB RAM · 4 CPUs</td><td>FastAPI, Qiskit Aer, NumPy RAM jobs</td></tr>
+          <tr><td>qclon-redis</td><td>4 GB RAM</td><td>Shared cache fabric (no public port)</td></tr>
+          <tr><td>Co-tenants</td><td>remaining ~20 GB</td><td>Other Hetzner services stay undisturbed</td></tr>
+        </tbody>
+      </table>
+      <p>Live host numbers: <code>GET /infra/host</code> · Redis: <code>GET /infra/redis</code>.</p>
+    </section>
+
+    <section id="noclone">
+      <h2>4. No-Cloning audit walkthrough</h2>
+      <ol>
+        <li><code>POST /noclone/send</code> — sender prepares random BB84 bits/bases (undisturbed original transmission).</li>
+        <li><code>POST /noclone/attack/clone</code> — attacker requests exact independent photon duplication → forbidden; measure-and-resend raises QBER.</li>
+        <li><code>POST /noclone/attack/delay</code> — delayed measurement still requires interaction → disturbance.</li>
+        <li><code>GET /noclone/monitor/{id}</code> — QBER vs alarm threshold (default 0.11).</li>
+        <li><code>GET /noclone/report/{id}</code> — layman + technical narrative with citations.</li>
+        <li><code>GET /noclone/proof/linearity</code> — textbook linearity contradiction.</li>
+        <li><code>POST /noclone/proof/exact-clone</code> — orthogonal basis OK; unknown non-orthogonal raises <code>NoCloningViolation</code>.</li>
+      </ol>
+      <h3>Keywords mapped</h3>
+      <p>No-Cloning Theorem · Quantum mechanics · Exact independent copy · Unknown quantum state · Attacker · Photon duplication · Delayed measurement · Undisturbed original transmission</p>
+    </section>
+
+    <section id="bv">
+      <h2>5. Bernstein–Vazirani walkthrough</h2>
+      <p>
+        Recover a hidden bitstring <code>s</code> with one query (simulator). Default backend: <strong>Aer</strong> on Hetzner CPU.
+        IBM hardware remains optional and budget-capped (≤ 3 minutes total).
+      </p>
+      <pre>POST /quantum/bv
+{"secret":"1011","shots":1024}
+
+→ measured == secret (success: true)</pre>
+      <p>Skill list: <code>GET /quantum/skills</code>.</p>
+    </section>
+
+    <section id="ram">
+      <h2>6. High-RAM / CPU workloads</h2>
+      <p>These endpoints exercise the Hetzner CPU/RAM fabric without requiring client-side memory.</p>
+      <table>
+        <thead><tr><th>Endpoint</th><th>What it shows</th><th>Cap</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /ram/benchmark</code></td><td>NumPy multi-GB allocate + touch</td><td>≤ 4096 MB / request</td></tr>
+          <tr><td><code>POST /ram/vector-index</code></td><td>In-RAM dense vectors + top-1 search</td><td>≤ 200k × 512</td></tr>
+          <tr><td><code>POST /ram/stream-sum</code></td><td>Chunked streaming reduction</td><td>bounded chunks</td></tr>
+          <tr><td><code>POST /ram/memmap</code></td><td>numpy.memmap pattern</td><td>≤ 1024 MB</td></tr>
+        </tbody>
+      </table>
+      <pre>curl -s -X POST http://46.224.200.113:8443/ram/benchmark \
+  -H 'Content-Type: application/json' \
+  -d '{"megabytes":512,"dtype":"float32"}' | jq</pre>
+    </section>
+
+    <section id="gpu">
+      <h2>7. GPU tier (optional)</h2>
+      <p>
+        GPU/ML skills are catalogued and proxied when <code>GPU_ENDPOINT</code> points at a Vast.ai (or similar) service.
+        Without it, <code>GET /gpu/status</code> reports <code>not_configured</code> — Hetzner still serves QPU-sim + RAM tiers.
+      </p>
+    </section>
+
+    <section id="capabilities">
+      <h2>8. Full capability matrix</h2>
+      <p>Machine-readable catalog (30 QPU + 30 GPU + 30 RAM entries, live vs catalog status):</p>
+      <pre>curl -s http://46.224.200.113:8443/capabilities | jq '.tiers | keys'</pre>
+      <p id="cap-live" class="muted">Loading live summary…</p>
+    </section>
+
+    <section id="dependencies">
+      <h2>9. Dependencies</h2>
+      <table>
+        <thead><tr><th>Package / system</th><th>Role</th><th>Required</th></tr></thead>
+        <tbody>
+          <tr><td>fastapi, uvicorn, pydantic</td><td>API surface</td><td>yes</td></tr>
+          <tr><td>numpy</td><td>RAM / linear algebra</td><td>yes</td></tr>
+          <tr><td>qiskit, qiskit-aer</td><td>BV + quantum simulation</td><td>yes</td></tr>
+          <tr><td>redis</td><td>Cache fabric</td><td>yes</td></tr>
+          <tr><td>httpx</td><td>GPU proxy client</td><td>yes</td></tr>
+          <tr><td>Docker Compose</td><td>Isolated deploy on Hetzner</td><td>yes</td></tr>
+          <tr><td>Vast.ai endpoint</td><td>GPU/ML tier</td><td>optional</td></tr>
+          <tr><td>IBM Quantum token</td><td>Hardware QPU ≤3 min</td><td>optional</td></tr>
+        </tbody>
+      </table>
+      <p>Pinned versions live in <code>backend/requirements.txt</code> on GitHub.</p>
+    </section>
+
+    <section id="ops">
+      <h2>10. Operations &amp; safety</h2>
+      <ul>
+        <li>Deploy path: <code>~/qclon</code> only — does not modify <code>/opt</code> or sibling containers.</li>
+        <li>Public port added by this stack: <strong>8443</strong> only. Redis is not published.</li>
+        <li>Per-request RAM caps prevent a single client from exhausting the 30 GB host.</li>
+        <li>Secrets belong in <code>backend/.env</code> on the server (never commit).</li>
+        <li>Repo: <a href="https://github.com/BorelSigmaInc/qclon-audit" style="color:var(--accent)">github.com/BorelSigmaInc/qclon-audit</a></li>
+      </ul>
+      <h3>Update deploy</h3>
+      <pre>ssh rrmr@46.224.200.113
+cd ~/qclon && git pull --ff-only
+cd backend && docker compose up -d --build
+curl http://46.224.200.113:8443/health</pre>
+    </section>
+  </main>
+
+  <footer>
+    © BorelSigmaInc — QClonAudit instruction manual. Citations: Wootters &amp; Zurek (1982); Dieks (1982); Bennett &amp; Brassard BB84 (1984).
+  </footer>
+
+  <script>
+    fetch('/capabilities')
+      .then(r => r.json())
+      .then(data => {
+        const el = document.getElementById('cap-live');
+        const live = (tier) => (data.tiers[tier].skills || []).filter(s => s.status === 'live').length;
+        el.textContent = `Live now — QPU live:${live('qpu')}/${data.tiers.qpu.count}, RAM live:${live('ram')}/${data.tiers.ram.count}, GPU catalog:${data.tiers.gpu.count} (proxy when configured). Host target ${data.host.memory_gb} GB RAM / ${data.host.cpu.vcpus} vCPU.`;
+      })
+      .catch(() => {
+        document.getElementById('cap-live').textContent = 'Could not load /capabilities.';
+      });
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from app.core.capabilities import GPU_SKILLS
 from app.core.config import settings
 
 router = APIRouter(prefix="/gpu", tags=["gpu"])
@@ -18,39 +19,8 @@ class ProxyRequest(BaseModel):
 def list_gpu_skills() -> dict:
     return {
         "tier": "GPU/ML",
-        "count": 30,
-        "skills": [
-            "PyTorch training",
-            "DDP",
-            "AMP/bf16",
-            "Grad checkpointing",
-            "Flash-attn",
-            "LoRA",
-            "QLoRA",
-            "INT8/INT4",
-            "ONNX",
-            "TensorRT",
-            "vLLM",
-            "Triton kernels",
-            "CUDA streams",
-            "cuBLAS",
-            "cuDNN",
-            "NCCL",
-            "DeepSpeed ZeRO",
-            "FSDP",
-            "torch.compile",
-            "Graph opt",
-            "Batched inference",
-            "KV-cache",
-            "Speculative decoding",
-            "RAG",
-            "FAISS",
-            "Embeddings",
-            "Eval harness",
-            "Ray Tune",
-            "MLflow",
-            "Prompt pipeline",
-        ],
+        "count": len(GPU_SKILLS),
+        "skills": GPU_SKILLS,
         "endpoint_configured": bool(settings.gpu_endpoint),
         "note": "GPU work is proxied to Vast.ai when GPU_ENDPOINT is set.",
     }
@@ -63,6 +33,7 @@ async def gpu_status() -> dict:
             "configured": False,
             "status": "not_configured",
             "message": "Set GPU_ENDPOINT to a Vast.ai service URL to enable the GPU tier.",
+            "skills_count": len(GPU_SKILLS),
         }
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:

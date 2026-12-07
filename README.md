@@ -16,8 +16,11 @@ Public repo: [BorelSigmaInc/qclon-audit](https://github.com/BorelSigmaInc/qclon-
 
 No local GPU/QPU/storage required for clients — call the hosted API:
 
-- Docs: http://46.224.200.113:8443/docs
+- **Instruction manual:** http://46.224.200.113:8443/doc
+- OpenAPI UI: http://46.224.200.113:8443/docs
+- Capabilities catalog: http://46.224.200.113:8443/capabilities
 - Health: http://46.224.200.113:8443/health
+- Host profile: http://46.224.200.113:8443/infra/host
 
 ## Quick start (local Docker)
 

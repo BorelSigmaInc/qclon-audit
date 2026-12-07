@@ -49,6 +49,7 @@ def health() -> dict:
         "status": "ok",
         "service": "QClonAudit",
         "version": settings.app_version,
+        "demo": "/demo",
         "manual": "/doc",
         "try_api": "/docs",
         "api_map": "/api",
@@ -62,6 +63,7 @@ def api_map() -> dict:
         "purpose": PURPOSE,
         "base": "http://46.224.200.113:8443",
         "start_here": {
+            "demo": "/demo",
             "manual": "/doc",
             "swagger": "/docs",
             "no_cloning": "POST /noclone/send → POST /noclone/attack/clone → GET /noclone/report/{id}",

@@ -11,6 +11,7 @@ PURPOSE = (
 
 # Only endpoints that work on this Hetzner deployment today.
 LIVE_API = [
+    {"method": "GET", "path": "/demo", "use": "Interactive No-Cloning + BV demo app"},
     {"method": "GET", "path": "/doc", "use": "Instruction manual (this program explained)"},
     {"method": "GET", "path": "/docs", "use": "Interactive API tester (Swagger)"},
     {"method": "GET", "path": "/health", "use": "Is the server up?"},
